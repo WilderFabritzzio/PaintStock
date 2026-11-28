@@ -1,0 +1,28 @@
+
+# Dependencias
+node_modules/
+
+# Archivos generados
+dist/
+build/
+release/
+
+# Variables y credenciales privadas
+.env
+.env.*
+!.env.example
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Copias de seguridad
+backups/
+
+# Registros
+*.log
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

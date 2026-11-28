@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <tile>paintStock</tile>
+        <style>
+            body{
+                font-family: Arial, sans-serif;
+                background: #f1f4f9;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 100vh;
+                margin: 0;
+            }
+
+            .contenedor{
+                background-color: white;
+                padding: 40px;
+                border-radius: 15px;
+                text-align: center;
+                box-shadow: 0 5px 20px #00000012;
+
+            }
+
+            h1{color: #243b53; }
+            p{color: #627d98}
+        </style>
+    </head>
+    <body>
+        <div class="contenedor">
+            <h1>🎨 PaintStock</h1>
+            <p>Sistema de gestion de inventario y pedidos</p>
+            <p id="version">Iniciando aplicacion...</p>
+
+
+        </div>
+        <script>
+            window.paintStock.getAppVersion().then(version => {
+                document.getElementById("version").textContent="Version "+ version;
+            })
+        </script>
+    </body>
+</html>

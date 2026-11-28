@@ -1,6 +1,10 @@
 const { app, BrowserWindow, ipcMain} = require("electron");
 const path = require("path");
 
+
+const DEV_URL = "http://localhost:5173";
+
+
 //esta funcion solo es para crear el tamaño de la ventana
 function crearVentana(){
     const ventana = new BrowserWindow({
@@ -16,6 +20,17 @@ function crearVentana(){
             sandbox: true
         }
     });
+
+    if(!app.isPackaged){
+        //mientras siga programando
+        ventana.loadURL(DEV_URL);
+
+    } else {
+        // cuando instalemos PainStock
+        ventana.loadFile(
+            path.join(__dirname, "frontend", "dist", "index.html")
+        );
+    }
 
     ventana.loadFile(path.join(__dirname, "src", "index.html"));
 

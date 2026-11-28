@@ -339,3 +339,404 @@ body {
     border-color: #93c5fd;
     color: #2563eb;
 }
+
+/* =====================================
+   MÓDULO DE INVENTARIO
+===================================== */
+
+.inventory-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.page-heading h2 {
+    color: #1e293b;
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+.page-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+}
+
+/* TARJETAS DE RESUMEN */
+
+.inventory-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.inventory-stats .stat-card {
+    background: white;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
+}
+
+.inventory-stats .stat-card span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.inventory-stats .stat-card h3 {
+    color: #1e293b;
+    font-size: 27px;
+    margin-top: 10px;
+}
+
+/* BUSCADOR Y FILTROS */
+
+.inventory-toolbar {
+    display: flex;
+    gap: 14px;
+}
+
+.inventory-toolbar input,
+.inventory-toolbar select {
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #334155;
+    outline: none;
+}
+
+.inventory-toolbar input {
+    flex: 1;
+}
+
+.inventory-toolbar select {
+    min-width: 220px;
+    cursor: pointer;
+}
+
+.inventory-toolbar input:focus,
+.inventory-toolbar select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* TABLA DE PRODUCTOS */
+
+.inventory-table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.inventory-table thead {
+    background: #f8fafc;
+}
+
+.inventory-table th {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.inventory-table td {
+    color: #475569;
+    font-size: 13px;
+    padding: 17px 16px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.inventory-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.inventory-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.inventory-table tbody td[colspan] {
+    text-align: center;
+    color: #94a3b8;
+    padding: 35px 16px;
+}
+
+/* ADAPTACIÓN A PANTALLAS PEQUEÑAS */
+
+@media (max-width: 768px) {
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .inventory-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .inventory-toolbar {
+        flex-direction: column;
+    }
+
+    .inventory-toolbar select {
+        width: 100%;
+    }
+}
+
+/* =====================================
+   MODAL DE PRODUCTOS
+===================================== */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.modal-overlay[hidden] {
+    display: none;
+}
+
+.modal-producto {
+    background: white;
+    width: 100%;
+    max-width: 650px;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    animation: aparecerModal 0.2s ease;
+}
+
+@keyframes aparecerModal {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ENCABEZADO */
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 25px;
+}
+
+.modal-header h2 {
+    color: #1e293b;
+    font-size: 21px;
+    margin-bottom: 6px;
+}
+
+.modal-header p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.btn-cerrar {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.btn-cerrar:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+/* CAMPOS DEL FORMULARIO */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    color: #334155;
+    font-size: 14px;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* BOTONES */
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.btn-secondary {
+    background: #f1f5f9;
+    color: #475569;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background: #e2e8f0;
+}
+
+.btn-editar,
+.btn-eliminar {
+    border: none;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-right: 5px;
+}
+
+.btn-editar {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.btn-editar:hover {
+    background: #dbeafe;
+}
+
+.btn-eliminar {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.btn-eliminar:hover {
+    background: #fee2e2;
+}
+
+/* ADAPTACIÓN A CELULARES */
+
+@media (max-width: 600px) {
+    .modal-producto {
+        padding: 20px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .modal-actions button {
+        width: 100%;
+    }
+}
+
+/* =====================================
+   ALERTAS DE STOCK
+===================================== */
+
+.stock-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 55px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.stock-normal {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.stock-bajo {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* FILA CON STOCK BAJO */
+
+.inventory-table tbody tr:has(.stock-bajo) {
+    background: #fff7f7;
+}
+
+.inventory-table tbody tr:has(.stock-bajo):hover {
+    background: #fee2e2;
+}

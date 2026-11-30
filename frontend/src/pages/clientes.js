@@ -1,4 +1,8 @@
 
+// =====================================
+// PAINTSTOCK - MÓDULO DE CLIENTES
+// =====================================
+
 import {
     obtenerClientes,
     guardarCliente,
@@ -41,7 +45,7 @@ export function renderClientes() {
                 <input
                     type="search"
                     id="buscarCliente"
-                    placeholder="Buscar por nombre o RUC..."
+                    placeholder="Buscar por nombre, RUC o teléfono..."
                 >
             </div>
 
@@ -67,6 +71,7 @@ export function renderClientes() {
 
         </section>
 
+        <!-- MODAL NUEVO / EDITAR CLIENTE -->
         <div id="modalCliente" class="modal-overlay" hidden>
             <div class="modal-producto">
 
@@ -76,7 +81,11 @@ export function renderClientes() {
                         <p>Completa los datos del cliente.</p>
                     </div>
 
-                    <button type="button" id="cerrarModalCliente" class="btn-cerrar">
+                    <button
+                        type="button"
+                        id="cerrarModalCliente"
+                        class="btn-cerrar"
+                    >
                         ×
                     </button>
                 </div>
@@ -86,7 +95,10 @@ export function renderClientes() {
                     <div class="form-grid">
 
                         <div class="form-group">
-                            <label for="nombreCliente">Nombre / Razón social *</label>
+                            <label for="nombreCliente">
+                                Nombre / Razón social *
+                            </label>
+
                             <input
                                 id="nombreCliente"
                                 name="nombreCliente"
@@ -97,7 +109,12 @@ export function renderClientes() {
 
                         <div class="form-group">
                             <label for="tipoCliente">Tipo de cliente *</label>
-                            <select id="tipoCliente" name="tipoCliente" required>
+
+                            <select
+                                id="tipoCliente"
+                                name="tipoCliente"
+                                required
+                            >
                                 <option value="">Seleccionar</option>
                                 <option value="Persona">Persona</option>
                                 <option value="Empresa">Empresa</option>
@@ -106,6 +123,7 @@ export function renderClientes() {
 
                         <div class="form-group">
                             <label for="rucCliente">RUC (opcional)</label>
+
                             <input
                                 id="rucCliente"
                                 name="rucCliente"
@@ -117,7 +135,10 @@ export function renderClientes() {
                         </div>
 
                         <div class="form-group">
-                            <label for="telefonoCliente">Teléfono (opcional)</label>
+                            <label for="telefonoCliente">
+                                Teléfono (opcional)
+                            </label>
+
                             <input
                                 id="telefonoCliente"
                                 name="telefonoCliente"
@@ -127,7 +148,10 @@ export function renderClientes() {
                         </div>
 
                         <div class="form-group">
-                            <label for="direccionCliente">Dirección (opcional)</label>
+                            <label for="direccionCliente">
+                                Dirección (opcional)
+                            </label>
+
                             <input
                                 id="direccionCliente"
                                 name="direccionCliente"
@@ -136,7 +160,10 @@ export function renderClientes() {
                         </div>
 
                         <div class="form-group">
-                            <label for="observacionesCliente">Observaciones</label>
+                            <label for="observacionesCliente">
+                                Observaciones
+                            </label>
+
                             <input
                                 id="observacionesCliente"
                                 name="observacionesCliente"
@@ -164,17 +191,61 @@ export function renderClientes() {
                 </form>
             </div>
         </div>
+
+        <!-- MODAL FICHA DEL CLIENTE -->
+        <div id="modalDetalleCliente" class="modal-overlay" hidden>
+            <div class="modal-producto modal-detalle-cliente">
+
+                <div class="modal-header">
+                    <div>
+                        <h2>Ficha del cliente</h2>
+                        <p>Información registrada del cliente.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="cerrarDetalleCliente"
+                        class="btn-cerrar"
+                    >
+                        ×
+                    </button>
+                </div>
+
+                <div id="contenidoDetalleCliente" class="detalle-cliente">
+                </div>
+
+                <div class="modal-actions">
+                    <button
+                        type="button"
+                        id="btnCerrarDetalle"
+                        class="btn-secondary"
+                    >
+                        Cerrar
+                    </button>
+                </div>
+
+            </div>
+        </div>
     `;
 }
 
+// =====================================
+// FUNCIONAMIENTO DEL MÓDULO
+// =====================================
+
 export async function iniciarClientes() {
+
     const modal = document.getElementById("modalCliente");
     const formulario = document.getElementById("formCliente");
     const tabla = document.getElementById("tablaClientes");
 
+    const modalDetalle = document.getElementById("modalDetalleCliente");
+    const contenidoDetalle = document.getElementById("contenidoDetalleCliente");
+
     let clientes = [];
     let clienteEditando = null;
 
+    // PROTEGER TEXTO HTML
     function escaparHTML(valor) {
         return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
             "&": "&amp;",
@@ -185,19 +256,31 @@ export async function iniciarClientes() {
         })[caracter]);
     }
 
+    // ACTUALIZAR TABLA
     async function actualizarClientes() {
+
         clientes = await obtenerClientes();
 
         const busqueda = document
             .getElementById("buscarCliente")
-            .value.toLowerCase()
+            .value
+            .toLowerCase()
             .trim();
 
-        const filtrados = clientes.filter(cliente =>
-            cliente.nombre.toLowerCase().includes(busqueda) ||
-            cliente.ruc.includes(busqueda)
-        );
+        const filtrados = clientes.filter(cliente => {
 
+            const nombre = (cliente.nombre || "").toLowerCase();
+            const ruc = (cliente.ruc || "").toLowerCase();
+            const telefono = (cliente.telefono || "").toLowerCase();
+
+            return (
+                nombre.includes(busqueda) ||
+                ruc.includes(busqueda) ||
+                telefono.includes(busqueda)
+            );
+        });
+
+        // ESTADÍSTICAS
         document.getElementById("totalClientes").textContent =
             clientes.length;
 
@@ -207,6 +290,7 @@ export async function iniciarClientes() {
         document.getElementById("totalEmpresas").textContent =
             clientes.filter(cliente => cliente.tipo === "Empresa").length;
 
+        // TABLA VACÍA
         if (filtrados.length === 0) {
             tabla.innerHTML = `
                 <tr>
@@ -216,12 +300,34 @@ export async function iniciarClientes() {
             return;
         }
 
+        // ORDEN ALFABÉTICO
+        filtrados.sort((a, b) =>
+            (a.nombre || "").localeCompare(
+                b.nombre || "",
+                "es",
+                { sensitivity: "base" }
+            )
+        );
+
+        // DIBUJAR TABLA
         tabla.innerHTML = filtrados.map(cliente => `
             <tr>
-                <td>${escaparHTML(cliente.nombre)}</td>
+                <td>
+                    <button
+                        type="button"
+                        class="btn-ver-cliente"
+                        data-ver="${escaparHTML(cliente.id)}"
+                    >
+                        ${escaparHTML(cliente.nombre)}
+                    </button>
+                </td>
+
                 <td>${escaparHTML(cliente.tipo)}</td>
+
                 <td>${escaparHTML(cliente.ruc || "—")}</td>
+
                 <td>${escaparHTML(cliente.telefono || "—")}</td>
+
                 <td>
                     <button
                         type="button"
@@ -243,30 +349,95 @@ export async function iniciarClientes() {
         `).join("");
     }
 
+    // ABRIR FORMULARIO
     function abrirModal(cliente = null) {
+
         clienteEditando = cliente;
+
         formulario.reset();
 
         document.getElementById("tituloModalCliente").textContent =
             cliente ? "Editar cliente" : "Nuevo cliente";
 
         if (cliente) {
-            formulario.nombreCliente.value = cliente.nombre;
-            formulario.tipoCliente.value = cliente.tipo;
-            formulario.rucCliente.value = cliente.ruc;
-            formulario.telefonoCliente.value = cliente.telefono;
-            formulario.direccionCliente.value = cliente.direccion;
-            formulario.observacionesCliente.value = cliente.observaciones;
+            formulario.nombreCliente.value = cliente.nombre || "";
+            formulario.tipoCliente.value = cliente.tipo || "";
+            formulario.rucCliente.value = cliente.ruc || "";
+            formulario.telefonoCliente.value = cliente.telefono || "";
+            formulario.direccionCliente.value = cliente.direccion || "";
+            formulario.observacionesCliente.value =
+                cliente.observaciones || "";
         }
 
         modal.hidden = false;
     }
 
+    // CERRAR FORMULARIO
     function cerrarModal() {
         modal.hidden = true;
         clienteEditando = null;
         formulario.reset();
     }
+
+    // MOSTRAR FICHA DEL CLIENTE
+    function mostrarDetalleCliente(cliente) {
+
+        const fecha = cliente.creadoEn
+            ? new Date(cliente.creadoEn).toLocaleDateString("es-PE")
+            : "No registrada";
+
+        contenidoDetalle.innerHTML = `
+            <div class="detalle-campo completo">
+                <span>Nombre / Razón social</span>
+                <strong>${escaparHTML(cliente.nombre)}</strong>
+            </div>
+
+            <div class="detalle-campo">
+                <span>Tipo de cliente</span>
+                <strong>
+                    <span class="detalle-tipo">
+                        ${escaparHTML(cliente.tipo || "No especificado")}
+                    </span>
+                </strong>
+            </div>
+
+            <div class="detalle-campo">
+                <span>RUC</span>
+                <strong>${escaparHTML(cliente.ruc || "No registrado")}</strong>
+            </div>
+
+            <div class="detalle-campo">
+                <span>Teléfono</span>
+                <strong>${escaparHTML(cliente.telefono || "No registrado")}</strong>
+            </div>
+
+            <div class="detalle-campo">
+                <span>Fecha de registro</span>
+                <strong>${escaparHTML(fecha)}</strong>
+            </div>
+
+            <div class="detalle-campo completo">
+                <span>Dirección</span>
+                <strong>${escaparHTML(cliente.direccion || "No registrada")}</strong>
+            </div>
+
+            <div class="detalle-campo completo">
+                <span>Observaciones</span>
+                <strong>${escaparHTML(cliente.observaciones || "Sin observaciones")}</strong>
+            </div>
+        `;
+
+        modalDetalle.hidden = false;
+    }
+
+    // CERRAR FICHA
+    function cerrarDetalleCliente() {
+        modalDetalle.hidden = true;
+    }
+
+    // =====================================
+    // EVENTOS DE BOTONES
+    // =====================================
 
     document.getElementById("btnNuevoCliente")
         .addEventListener("click", () => abrirModal());
@@ -277,21 +448,34 @@ export async function iniciarClientes() {
     document.getElementById("cancelarCliente")
         .addEventListener("click", cerrarModal);
 
+    document.getElementById("cerrarDetalleCliente")
+        .addEventListener("click", cerrarDetalleCliente);
+
+    document.getElementById("btnCerrarDetalle")
+        .addEventListener("click", cerrarDetalleCliente);
+
     document.getElementById("buscarCliente")
         .addEventListener("input", actualizarClientes);
 
+    // =====================================
+    // GUARDAR CLIENTE
+    // =====================================
+
     formulario.addEventListener("submit", async evento => {
+
         evento.preventDefault();
 
         const nombre = formulario.nombreCliente.value.trim();
         const tipo = formulario.tipoCliente.value;
         const ruc = formulario.rucCliente.value.trim();
 
+        // VALIDAR RUC
         if (ruc && !/^\d{11}$/.test(ruc)) {
             alert("El RUC debe contener exactamente 11 dígitos.");
             return;
         }
 
+        // EVITAR RUC DUPLICADO
         const rucDuplicado = ruc && clientes.some(cliente =>
             cliente.ruc === ruc &&
             cliente.id !== clienteEditando?.id
@@ -304,60 +488,105 @@ export async function iniciarClientes() {
 
         const cliente = {
             id: clienteEditando?.id || crypto.randomUUID(),
+
             nombre,
             tipo,
             ruc,
+
             telefono: formulario.telefonoCliente.value.trim(),
             direccion: formulario.direccionCliente.value.trim(),
             observaciones: formulario.observacionesCliente.value.trim(),
+
             creadoEn: clienteEditando?.creadoEn || new Date().toISOString(),
             actualizadoEn: new Date().toISOString(),
+
             eliminado: false,
             estadoSincronizacion: "pendiente"
         };
 
         try {
             await guardarCliente(cliente);
+
             cerrarModal();
+
             await actualizarClientes();
+
             alert("Cliente guardado correctamente.");
+
         } catch (error) {
-            console.error(error);
+            console.error("Error al guardar cliente:", error);
             alert("No se pudo guardar el cliente.");
         }
     });
 
+    // =====================================
+    // EVENTOS DE LA TABLA
+    // =====================================
+
     tabla.addEventListener("click", async evento => {
+
+        const botonVer = evento.target.closest("[data-ver]");
         const botonEditar = evento.target.closest("[data-editar]");
         const botonEliminar = evento.target.closest("[data-eliminar]");
 
+        // VER FICHA
+        if (botonVer) {
+
+            const cliente = clientes.find(item =>
+                item.id === botonVer.dataset.ver
+            );
+
+            if (cliente) {
+                mostrarDetalleCliente(cliente);
+            }
+
+            return;
+        }
+
+        // EDITAR
         if (botonEditar) {
+
             const cliente = clientes.find(item =>
                 item.id === botonEditar.dataset.editar
             );
 
-            if (cliente) abrirModal(cliente);
+            if (cliente) {
+                abrirModal(cliente);
+            }
+
+            return;
         }
 
+        // ELIMINAR
         if (botonEliminar) {
+
             const id = botonEliminar.dataset.eliminar;
 
-            if (!confirm("¿Deseas eliminar este cliente?")) return;
+            if (!confirm("¿Deseas eliminar este cliente?")) {
+                return;
+            }
 
             try {
                 await eliminarCliente(id);
                 await actualizarClientes();
+
             } catch (error) {
-                console.error(error);
+                console.error("Error al eliminar cliente:", error);
                 alert("No se pudo eliminar el cliente.");
             }
         }
     });
 
+    // =====================================
+    // CARGA INICIAL
+    // =====================================
+
     try {
         await actualizarClientes();
+
     } catch (error) {
-        console.error(error);
+        console.error("Error al cargar clientes:", error);
+
         tabla.innerHTML = `
             <tr>
                 <td colspan="5">Error al cargar los clientes.</td>

@@ -740,3 +740,78 @@ body {
 .inventory-table tbody tr:has(.stock-bajo):hover {
     background: #fee2e2;
 }
+
+/* =====================================
+   FICHA DETALLE DE CLIENTE
+===================================== */
+
+.modal-detalle-cliente {
+    max-width: 600px;
+}
+
+.detalle-cliente {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    padding: 10px 0 20px;
+}
+
+.detalle-campo {
+    padding: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.detalle-campo.completo {
+    grid-column: 1 / -1;
+}
+
+.detalle-campo span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.detalle-campo strong {
+    color: #1e293b;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.detalle-tipo {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .detalle-cliente {
+        grid-template-columns: 1fr;
+    }
+
+    .detalle-campo.completo {
+        grid-column: auto;
+    }
+}
+/* BOTÓN PARA ABRIR FICHA DEL CLIENTE */
+
+.btn-ver-cliente {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #2563eb;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+}
+
+.btn-ver-cliente:hover {
+    text-decoration: underline;
+    color: #1d4ed8;
+}

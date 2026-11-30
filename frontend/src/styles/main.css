@@ -881,7 +881,8 @@ body {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    overflow: hidden;
+    overflow: visible;
+    min-height: 350px;
 }
 
 .facturas-toolbar {
@@ -906,7 +907,7 @@ body {
 
 .facturas-tabla-scroll {
     width: 100%;
-    overflow-x: auto;
+    overflow: visible;
 }
 
 .tabla-facturas {
@@ -1274,4 +1275,269 @@ body {
 
 .btn-marcar-pagada:hover {
     background: #bbf7d0;
+}
+
+/* =====================================
+   PAGOS E HISTORIAL DE FACTURAS
+===================================== */
+
+.factura-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    min-width: 300px;
+}
+
+.btn-registrar-pago,
+.btn-ver-pagos {
+    border: none;
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.btn-registrar-pago {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.btn-registrar-pago:hover {
+    background: #bfdbfe;
+}
+
+.btn-ver-pagos {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.btn-ver-pagos:hover {
+    background: #e2e8f0;
+}
+
+/* RESUMEN DEL HISTORIAL */
+
+.historial-resumen {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.historial-resumen p {
+    padding: 13px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.historial-resumen strong {
+    display: block;
+    margin-top: 7px;
+    color: #1e293b;
+    font-size: 16px;
+}
+
+.historial-tabla-scroll {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 15px;
+}
+
+.historial-tabla-scroll .tabla-facturas {
+    min-width: 450px;
+}
+
+@media (max-width: 600px) {
+    .historial-resumen {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =====================================
+   ACCIONES Y PAGOS DE FACTURAS
+===================================== */
+
+.factura-acciones {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    min-width: 300px;
+}
+
+.btn-registrar-pago,
+.btn-marcar-pagada,
+.btn-ver-pagos {
+    border: none;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: 0.2s;
+}
+
+/* Registrar pago parcial */
+
+.btn-registrar-pago {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.btn-registrar-pago:hover {
+    background: #bfdbfe;
+}
+
+/* Marcar factura como pagada */
+
+.btn-marcar-pagada {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.btn-marcar-pagada:hover {
+    background: #bbf7d0;
+}
+
+/* Ver historial de pagos */
+
+.btn-ver-pagos {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.btn-ver-pagos:hover {
+    background: #e2e8f0;
+}
+
+/* RESUMEN DEL HISTORIAL */
+
+.historial-resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.historial-resumen p {
+    padding: 13px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.historial-resumen strong {
+    display: block;
+    margin-top: 7px;
+    color: #1e293b;
+    font-size: 16px;
+}
+
+/* TABLA DEL HISTORIAL */
+
+.historial-tabla-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.historial-tabla {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.historial-tabla th {
+    padding: 12px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    text-align: left;
+}
+
+.historial-tabla td {
+    padding: 13px 12px;
+    border-top: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .historial-resumen {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* MENU DE OPCIONES DE FACTURAS */
+.factura-menu-contenedor {
+    position: relative;
+    display: inline-block;
+}
+
+.btn-menu-factura {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.btn-menu-factura:hover {
+    background: #f1f5f9;
+}
+
+.menu-factura {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 1000;
+    min-width: 150px;
+    padding: 6px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.menu-factura.oculto {
+    display: none;
+}
+
+.menu-factura button {
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #334155;
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.menu-factura button:hover {
+    background: #f1f5f9;
+}
+
+.menu-factura button[data-eliminar]:hover {
+    background: #fee2e2;
+    color: #dc2626;
 }

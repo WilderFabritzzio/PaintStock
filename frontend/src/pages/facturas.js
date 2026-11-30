@@ -265,6 +265,7 @@ export function renderFacturas() {
                                 min="0"
                                 step="0.01"
                                 value="0"
+                                readonly
                             >
                         </div>
 
@@ -306,8 +307,137 @@ export function renderFacturas() {
                 </form>
 
             </div>
+        </div>
+
+        <!-- MODAL REGISTRAR PAGO -->
+        <div id="modal-pago-factura" class="modal-overlay-factura oculto">
+
+            <div class="modal-factura">
+
+                <div class="modal-factura-header">
+                    <div>
+                        <h2>Registrar pago</h2>
+                        <p id="pago-info-factura"></p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn-cerrar-factura"
+                        id="cerrar-modal-pago"
+                    >&times;</button>
+                </div>
+
+                <form id="form-pago-factura">
+
+                    <input type="hidden" id="pago-factura-id">
+
+                    <div class="form-factura-grid">
+
+                        <div class="campo-factura">
+                            <label for="pago-monto">Monto del pago (S/) *</label>
+                            <input
+                                type="number"
+                                id="pago-monto"
+                                min="0.01"
+                                step="0.01"
+                                required
+                                placeholder="0.00"
+                            >
+                        </div>
+
+                        <div class="campo-factura">
+                            <label for="pago-fecha">Fecha del pago *</label>
+                            <input
+                                type="date"
+                                id="pago-fecha"
+                                required
+                            >
+                        </div>
+
+                        <div class="campo-factura campo-factura-completo">
+                            <label for="pago-observaciones">Observaciones</label>
+                            <textarea
+                                id="pago-observaciones"
+                                rows="3"
+                                maxlength="300"
+                                placeholder="Ej. Pago en efectivo, transferencia..."
+                            ></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="factura-saldo-preview">
+                        <span>Saldo restante después del pago:</span>
+                        <strong id="pago-saldo-preview">S/ 0.00</strong>
+                    </div>
+
+                    <div class="modal-factura-acciones">
+
+                        <button
+                            type="button"
+                            class="btn-cancelar-factura"
+                            id="cancelar-modal-pago"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn-primary"
+                        >
+                            Guardar pago
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
 
         </div>
+        <!-- MODAL HISTORIAL DE PAGOS -->
+<div id="modal-historial-pagos" class="modal-overlay-factura oculto">
+
+    <div class="modal-factura">
+
+        <div class="modal-factura-header">
+            <div>
+                <h2>Historial de pagos</h2>
+                <p id="historial-info-factura"></p>
+            </div>
+
+            <button
+                type="button"
+                class="btn-cerrar-factura"
+                id="cerrar-historial-pagos"
+            >&times;</button>
+        </div>
+
+        <div class="historial-resumen">
+            <p>Total de la factura: <strong id="historial-total"></strong></p>
+            <p>Total pagado: <strong id="historial-pagado"></strong></p>
+            <p>Saldo pendiente: <strong id="historial-saldo"></strong></p>
+        </div>
+
+        <div id="historial-lista-pagos">
+            <p>Todavía no hay pagos registrados.</p>
+        </div>
+
+        <div class="modal-factura-acciones">
+            <button
+                type="button"
+                class="btn-cancelar-factura"
+                id="cerrar-historial-pagos-final"
+            >
+                Cerrar
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+
     `;
 }
 
@@ -320,6 +450,9 @@ export async function iniciarFacturas() {
     const cuerpoTabla = document.getElementById("tabla-facturas-body");
     const modal = document.getElementById("modal-factura");
     const formulario = document.getElementById("form-factura");
+    const modalPago = document.getElementById("modal-pago-factura");
+    const formularioPago = document.getElementById("form-pago-factura");
+    const modalHistorial = document.getElementById("modal-historial-pagos");
 
     let facturas = [];
     let vistaActual = "pendientes";
@@ -475,15 +608,23 @@ export async function iniciarFacturas() {
                     </td>
 
                     <td>
+
+
                     <div class="factura-acciones">
 
                         ${
                             saldo > 0
                             ? `
                                 <button
+                                    class="btn-registrar-pago"
+                                    data-registrar-pago="${factura.id}"
+                                >
+                                    + Registrar pago
+                                </button>
+
+                                <button
                                     class="btn-marcar-pagada"
                                     data-pagar="${factura.id}"
-                                    title="Marcar como pagada"
                                 >
                                     ✓ Pagado
                                 </button>
@@ -492,22 +633,46 @@ export async function iniciarFacturas() {
                         }
 
                         <button
-                            class="btn-editar-factura"
-                            data-editar="${factura.id}"
-                            title="Editar factura"
+                            class="btn-ver-pagos"
+                            data-ver-pagos="${factura.id}"
                         >
-                            Editar
+                            Ver pagos
                         </button>
 
-                        <button
-                            class="btn-eliminar-factura"
-                            data-eliminar="${factura.id}"
-                            title="Eliminar factura"
-                        >
-                            Eliminar
-                        </button>
+                        <div class="factura-menu-contenedor">
+
+                            <button
+                                class="btn-menu-factura"
+                                data-menu-factura="${factura.id}"
+                                title="Más opciones"
+                                type="button"
+                            >
+                                ⋮
+                            </button>
+
+                            <div class="menu-factura oculto">
+
+                                <button
+                                    type="button"
+                                    data-editar="${factura.id}"
+                                >
+                                    ✏️ Editar
+                                </button>
+
+                                <button
+                                    type="button"
+                                    data-eliminar="${factura.id}"
+                                >
+                                    🗑️ Eliminar
+                                </button>
+
+                            </div>
+
+                        </div>
 
                     </div>
+
+
                     </td>
                 </tr>
             `;
@@ -597,11 +762,21 @@ export async function iniciarFacturas() {
             formatoMoneda(saldo);
     }
 
+
     // GUARDAR FACTURA
     formulario.addEventListener("submit", async evento => {
         evento.preventDefault();
 
         const id = document.getElementById("factura-id").value;
+
+        const facturaAnterior = id
+            ? facturas.find(item => item.id === id)
+            : null;
+
+        if (id && !facturaAnterior) {
+            alert("No se encontró la factura que deseas editar.");
+            return;
+        }
 
         const proveedor = document
             .getElementById("factura-proveedor")
@@ -623,9 +798,11 @@ export async function iniciarFacturas() {
             document.getElementById("factura-total").value
         );
 
-        const montoPagado = Number(
-            document.getElementById("factura-pagado").value || 0
-        );
+        // El monto pagado se obtiene de la factura guardada.
+        // Nunca se toma del campo editable del formulario.
+        const montoPagado = facturaAnterior
+            ? Number(facturaAnterior.montoPagado || 0)
+            : 0;
 
         const observaciones = document
             .getElementById("factura-observaciones")
@@ -641,8 +818,8 @@ export async function iniciarFacturas() {
             return;
         }
 
-        if (montoPagado < 0 || montoPagado > montoTotal) {
-            alert("El monto pagado no puede ser negativo ni superar el total.");
+        if (montoTotal < montoPagado) {
+            alert("El monto total no puede ser menor que lo que ya se pagó.");
             return;
         }
 
@@ -652,6 +829,7 @@ export async function iniciarFacturas() {
         }
 
         const factura = {
+            ...(facturaAnterior || {}),
             id: id || undefined,
             proveedor,
             numeroFactura,
@@ -660,7 +838,8 @@ export async function iniciarFacturas() {
             montoTotal,
             montoPagado,
             saldoPendiente: Math.max(0, montoTotal - montoPagado),
-            observaciones
+            observaciones,
+            historialPagos: facturaAnterior?.historialPagos || []
         };
 
         try {
@@ -675,6 +854,125 @@ export async function iniciarFacturas() {
         }
     });
 
+    // GUARDAR PAGO PARCIAL
+formularioPago.addEventListener("submit", async evento => {
+    evento.preventDefault();
+
+    const id = document.getElementById("pago-factura-id").value;
+    const monto = Number(document.getElementById("pago-monto").value);
+    const fecha = document.getElementById("pago-fecha").value;
+    const observaciones = document.getElementById("pago-observaciones").value.trim();
+
+    const factura = facturas.find(item => item.id === id);
+
+    if (!factura) return;
+
+    const saldo = Number(factura.montoTotal) -
+                  Number(factura.montoPagado || 0);
+
+    if (monto <= 0 || monto > saldo) {
+        alert("El pago debe ser mayor a cero y no puede superar el saldo pendiente.");
+        return;
+    }
+
+    if (!fecha) {
+        alert("Selecciona la fecha del pago.");
+        return;
+    }
+
+    const historialPagos = factura.historialPagos || [];
+
+    historialPagos.push({
+        id: crypto.randomUUID(),
+        monto,
+        fecha,
+        observaciones
+    });
+
+    try {
+        await guardarFactura({
+            ...factura,
+            montoPagado: Number(factura.montoPagado || 0) + monto,
+            saldoPendiente: Math.max(0, saldo - monto),
+            historialPagos
+        });
+
+        modalPago.classList.add("oculto");
+        formularioPago.reset();
+
+        await cargarFacturas();
+
+        alert("Pago registrado correctamente.");
+
+    } catch (error) {
+        console.error("Error al registrar pago:", error);
+        alert("No se pudo registrar el pago.");
+    }
+});
+// MOSTRAR HISTORIAL DE PAGOS
+function mostrarHistorialPagos(id) {
+    const factura = facturas.find(item => item.id === id);
+
+    if (!factura) return;
+
+    const pagos = factura.historialPagos || [];
+
+    const total = Number(factura.montoTotal);
+    const pagado = Number(factura.montoPagado || 0);
+    const saldo = Math.max(0, total - pagado);
+
+    document.getElementById("historial-info-factura").textContent =
+        `${factura.proveedor} - ${factura.numeroFactura}`;
+
+    document.getElementById("historial-total").textContent =
+        formatoMoneda(total);
+
+    document.getElementById("historial-pagado").textContent =
+        formatoMoneda(pagado);
+
+    document.getElementById("historial-saldo").textContent =
+        formatoMoneda(saldo);
+
+    const lista = document.getElementById("historial-lista-pagos");
+
+    if (pagos.length === 0) {
+        lista.innerHTML = `
+            <p class="facturas-vacio">
+                No hay pagos detallados registrados para esta factura.
+            </p>
+        `;
+    } else {
+        const pagosOrdenados = [...pagos].sort((a, b) =>
+            b.fecha.localeCompare(a.fecha)
+        );
+
+        lista.innerHTML = `
+            <div class="historial-tabla-scroll">
+                <table class="tabla-facturas">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Monto pagado</th>
+                            <th>Observaciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${pagosOrdenados.map(pago => `
+                            <tr>
+                                <td>${formatearFecha(pago.fecha)}</td>
+                                <td>${formatoMoneda(pago.monto)}</td>
+                                <td>${escaparHTML(pago.observaciones || "-")}</td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    modalHistorial.classList.remove("oculto");
+}
     // EVENTOS
     // CAMBIAR ENTRE FACTURAS PENDIENTES Y PAGADAS
     document.querySelectorAll(".factura-tab").forEach(boton => {
@@ -699,6 +997,47 @@ export async function iniciarFacturas() {
 
     document.getElementById("cancelar-factura")
         .addEventListener("click", cerrarModal);
+    // CERRAR MODAL DE PAGO
+function cerrarModalPago() {
+    modalPago.classList.add("oculto");
+    formularioPago.reset();
+}
+
+document.getElementById("cerrar-modal-pago")
+    .addEventListener("click", cerrarModalPago);
+
+document.getElementById("cancelar-modal-pago")
+    .addEventListener("click", cerrarModalPago);
+
+// CERRAR HISTORIAL DE PAGOS
+function cerrarHistorialPagos() {
+    modalHistorial.classList.add("oculto");
+}
+
+document.getElementById("cerrar-historial-pagos")
+    .addEventListener("click", cerrarHistorialPagos);
+
+document.getElementById("cerrar-historial-pagos-final")
+    .addEventListener("click", cerrarHistorialPagos);
+
+// ACTUALIZAR SALDO PREVIO AL GUARDAR EL PAGO
+document.getElementById("pago-monto")
+    .addEventListener("input", () => {
+        const id = document.getElementById("pago-factura-id").value;
+        const factura = facturas.find(item => item.id === id);
+
+        if (!factura) return;
+
+        const saldo = Number(factura.montoTotal) -
+                      Number(factura.montoPagado || 0);
+
+        const pago = Number(
+            document.getElementById("pago-monto").value || 0
+        );
+
+        document.getElementById("pago-saldo-preview").textContent =
+            formatoMoneda(Math.max(0, saldo - pago));
+    });
 
     document.getElementById("buscar-factura")
         .addEventListener("input", mostrarFacturas);
@@ -709,49 +1048,129 @@ export async function iniciarFacturas() {
     document.getElementById("factura-pagado")
         .addEventListener("input", actualizarSaldoPreview);
 
-    // CERRAR AL HACER CLIC FUERA
-    modal.addEventListener("click", evento => {
-        if (evento.target === modal) {
-            cerrarModal();
-        }
-    });
-
     // EDITAR Y ELIMINAR
     cuerpoTabla.addEventListener("click", async evento => {
-        const botonEditar = evento.target.closest("[data-editar]");
-        const botonEliminar = evento.target.closest("[data-eliminar]");
 
-            const botonPagar = evento.target.closest("[data-pagar]");
+        // ABRIR Y CERRAR EL MENU DE OPCIONES
+        const botonMenu = evento.target.closest("[data-menu-factura]");
 
-    if (botonPagar) {
-        const id = botonPagar.dataset.pagar;
+        if (botonMenu) {
+            const contenedor = botonMenu.closest(".factura-menu-contenedor");
+            const menu = contenedor.querySelector(".menu-factura");
 
-        const factura = facturas.find(item => item.id === id);
+            const estabaAbierto = !menu.classList.contains("oculto");
 
-        if (!factura) return;
-
-        const confirmar = confirm(
-            `¿Confirmas que la factura ${factura.numeroFactura} de ${factura.proveedor} ya fue pagada completamente?`
-        );
-
-        if (!confirmar) return;
-
-        try {
-            await guardarFactura({
-                ...factura,
-                montoPagado: Number(factura.montoTotal),
-                saldoPendiente: 0
+            document.querySelectorAll(".menu-factura").forEach(item => {
+                item.classList.add("oculto");
             });
 
-            await cargarFacturas();
+            if (!estabaAbierto) {
+                menu.classList.remove("oculto");
+            }
 
-        } catch (error) {
-            console.error("Error al marcar factura como pagada:", error);
-            alert("No se pudo actualizar la factura.");
+            return;
         }
 
+        const botonEditar = evento.target.closest("[data-editar]");
+        const botonVerPagos = evento.target.closest("[data-ver-pagos]");
+
+if (botonVerPagos) {
+    mostrarHistorialPagos(botonVerPagos.dataset.verPagos);
+    return;
+}
+        const botonEliminar = evento.target.closest("[data-eliminar]");
+        const botonRegistrarPago = evento.target.closest("[data-registrar-pago]");
+
+if (botonRegistrarPago) {
+    const id = botonRegistrarPago.dataset.registrarPago;
+
+    const factura = facturas.find(item => item.id === id);
+
+    if (!factura) return;
+
+    const saldo = Number(factura.montoTotal) -
+                  Number(factura.montoPagado || 0);
+
+    document.getElementById("pago-factura-id").value = factura.id;
+
+    document.getElementById("pago-info-factura").textContent =
+        `${factura.proveedor} - ${factura.numeroFactura}`;
+
+    document.getElementById("pago-monto").value = "";
+    document.getElementById("pago-monto").max = saldo;
+
+    document.getElementById("pago-fecha").value = obtenerFechaHoy();
+
+    document.getElementById("pago-observaciones").value = "";
+
+    document.getElementById("pago-saldo-preview").textContent =
+        formatoMoneda(saldo);
+
+    modalPago.classList.remove("oculto");
+
+    document.getElementById("pago-monto").focus();
+
+    return;
+}
+
+
+const botonPagar = evento.target.closest("[data-pagar]");
+
+if (botonPagar) {
+    const id = botonPagar.dataset.pagar;
+
+    const factura = facturas.find(item => item.id === id);
+
+    if (!factura) return;
+
+    const saldoRestante = Number(
+        factura.saldoPendiente ??
+        (Number(factura.montoTotal) - Number(factura.montoPagado || 0))
+    );
+
+    if (saldoRestante <= 0) {
+        alert("Esta factura ya está pagada.");
         return;
     }
+
+    const confirmar = confirm(
+        `¿Confirmas que deseas registrar el pago completo de S/ ${saldoRestante.toFixed(2)} de la factura ${factura.numeroFactura} de ${factura.proveedor}?`
+    );
+
+    if (!confirmar) return;
+
+    try {
+        const nuevoPago = {
+            id: crypto.randomUUID(),
+            monto: saldoRestante,
+            fecha: obtenerFechaHoy(),
+            observaciones: "Pago completo"
+        };
+
+        const historialPagos = [
+            ...(factura.historialPagos || []),
+            nuevoPago
+        ];
+
+        await guardarFactura({
+            ...factura,
+            montoPagado: Number(factura.montoTotal),
+            saldoPendiente: 0,
+            historialPagos
+        });
+
+        await cargarFacturas();
+
+        alert("Factura marcada como pagada correctamente.");
+
+    } catch (error) {
+        console.error("Error al marcar factura como pagada:", error);
+        alert("No se pudo actualizar la factura.");
+    }
+
+    return;
+}
+
 
         if (botonEditar) {
             editarFactura(botonEditar.dataset.editar);
@@ -780,6 +1199,16 @@ export async function iniciarFacturas() {
             }
         }
     });
+
+    // CERRAR EL MENU AL HACER CLIC FUERA
+    document.addEventListener("click", (evento) => {
+        if (!evento.target.closest(".factura-menu-contenedor")) {
+            document.querySelectorAll(".menu-factura").forEach(menu => {
+                menu.classList.add("oculto");
+            });
+        }
+    });
+
 
     // CARGA INICIAL
     await cargarFacturas();

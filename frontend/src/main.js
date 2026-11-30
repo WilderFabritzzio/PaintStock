@@ -2,6 +2,7 @@
 import "./styles/main.css";
 import { renderInventario, iniciarInventario } from "./pages/inventario.js";
 import { renderClientes, iniciarClientes } from "./pages/clientes.js";
+import { renderFacturas, iniciarFacturas } from "./pages/facturas.js";
 const app = document.getElementById("app");
 
 const paginas = {
@@ -20,6 +21,10 @@ const paginas = {
     clientes: {
         titulo: "Clientes",
         descripcion: "Administra la información de tus clientes"
+    },
+    facturas: {
+        titulo: "Facturas por pagar",
+        descripcion: "Controla tus facturas, pagos y vencimiento"
     },
     movimientos: {
         titulo: "Movimientos",
@@ -62,6 +67,10 @@ function renderizarLayout() {
 
                     <a href="#clientes" class="nav-item" data-page="clientes">
                         <span>♙</span> Clientes
+                    </a>
+
+                    <a href="facturas" class="nav-item" data-page="facturas">
+                        <span>🧾</span> Facturas por pagar
                     </a>
 
                     <a href="#movimientos" class="nav-item" data-page="movimientos">
@@ -120,6 +129,11 @@ function renderizarPagina(nombre) {
         contenido.innerHTML = renderInventario();
         iniciarInventario();
         return;
+    }
+    if (nombre === "facturas") {
+    contenido.innerHTML = renderFacturas();
+    iniciarFacturas();
+    return;
     }
     // MÓDULO DE CLIENTES
     if (nombre === "clientes") {

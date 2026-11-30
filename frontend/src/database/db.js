@@ -1,8 +1,9 @@
 
 const DB_NAME = "PaintStockDB";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const STORE_PRODUCTOS = "productos";
 const STORE_CLIENTES = "clientes";
+const STORE_FACTURAS = "facturas";
 
 // ABRIR O CREAR LA BASE DE DATOS
 
@@ -43,6 +44,24 @@ export function abrirDB() {
                 });
 
                 almacenClientes.createIndex("ruc", "ruc", {
+                    unique: false
+                });
+            }
+            // CREAR ALMACÉN DE FACTURAS
+            if (!baseDatos.objectStoreNames.contains(STORE_FACTURAS)) {
+                const almacenFacturas = baseDatos.createObjectStore(STORE_FACTURAS, {
+                    keyPath: "id"
+                 });
+
+                 almacenFacturas.createIndex("proveedor", "proveedor", {
+                    unique: false
+                });
+
+                almacenFacturas.createIndex("fechaVencimiento", "fechaVencimiento", {
+                    unique: false
+                });
+
+                almacenFacturas.createIndex("estado", "estado", {
                     unique: false
                 });
             }
@@ -218,6 +237,131 @@ export async function eliminarCliente(id) {
 
         transaccion.onerror = () => {
             db.close();
+            reject(transaccion.error);
+        };
+    });
+}
+// ==========================================
+// FUNCIONES DE FACTURAS
+// ==========================================
+
+// OBTENER TODAS LAS FACTURAS
+export async function obtenerFacturas() {
+    const baseDatos = await abrirDB();
+
+    return new Promise((resolve, reject) => {
+        const transaccion = baseDatos.transaction(
+            STORE_FACTURAS,
+            "readonly"
+        );
+
+        const almacen = transaccion.objectStore(STORE_FACTURAS);
+        const solicitud = almacen.getAll();
+
+        solicitud.onsuccess = () => {
+            const facturas = solicitud.result.filter(
+                factura => !factura.eliminado
+            );
+
+            resolve(facturas);
+        };
+
+        solicitud.onerror = () => {
+            reject(solicitud.error);
+        };
+
+        transaccion.oncomplete = () => {
+            baseDatos.close();
+        };
+    });
+}
+
+
+// GUARDAR UNA FACTURA
+export async function guardarFactura(factura) {
+    const baseDatos = await abrirDB();
+
+    return new Promise((resolve, reject) => {
+        const transaccion = baseDatos.transaction(
+            STORE_FACTURAS,
+            "readwrite"
+        );
+
+        const almacen = transaccion.objectStore(STORE_FACTURAS);
+
+        const ahora = new Date().toISOString();
+
+        const facturaGuardar = {
+            ...factura,
+            actualizadoEn: ahora,
+            estadoSincronizacion: "pendiente"
+        };
+
+        if (!factura.id) {
+            facturaGuardar.id = crypto.randomUUID();
+            facturaGuardar.creadoEn = ahora;
+            facturaGuardar.eliminado = false;
+        }
+
+        const solicitud = almacen.put(facturaGuardar);
+
+        solicitud.onsuccess = () => {
+            resolve(facturaGuardar);
+        };
+
+        solicitud.onerror = () => {
+            reject(solicitud.error);
+        };
+
+        transaccion.oncomplete = () => {
+            baseDatos.close();
+        };
+
+        transaccion.onerror = () => {
+            reject(transaccion.error);
+        };
+    });
+}
+
+
+// ELIMINAR UNA FACTURA (ELIMINACIÓN LÓGICA)
+export async function eliminarFactura(id) {
+    const baseDatos = await abrirDB();
+
+    return new Promise((resolve, reject) => {
+        const transaccion = baseDatos.transaction(
+            STORE_FACTURAS,
+            "readwrite"
+        );
+
+        const almacen = transaccion.objectStore(STORE_FACTURAS);
+        const solicitud = almacen.get(id);
+
+        solicitud.onsuccess = () => {
+            const factura = solicitud.result;
+
+            if (!factura) {
+                reject(new Error("Factura no encontrada"));
+                return;
+            }
+
+            factura.eliminado = true;
+            factura.actualizadoEn = new Date().toISOString();
+            factura.estadoSincronizacion = "pendiente";
+
+            almacen.put(factura);
+        };
+
+        solicitud.onerror = () => {
+            reject(solicitud.error);
+        };
+
+        transaccion.oncomplete = () => {
+            baseDatos.close();
+            resolve(true);
+        };
+
+        transaccion.onerror = () => {
             reject(transaccion.error);
         };
     });

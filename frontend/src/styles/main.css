@@ -815,3 +815,463 @@ body {
     text-decoration: underline;
     color: #1d4ed8;
 }
+/* ==========================================
+   MÓDULO DE FACTURAS POR PAGAR
+========================================== */
+
+.pagina-facturas {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.facturas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.facturas-header h1 {
+    font-size: 24px;
+    color: #1e293b;
+    margin-bottom: 6px;
+}
+
+.facturas-header p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.facturas-estadisticas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.factura-stat {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.factura-stat span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.factura-stat strong {
+    color: #1e293b;
+    font-size: 23px;
+}
+
+.factura-stat-alerta {
+    border-left: 4px solid #f59e0b;
+}
+
+.factura-stat-vencida {
+    border-left: 4px solid #ef4444;
+}
+
+.facturas-contenedor {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.facturas-toolbar {
+    padding: 18px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.facturas-toolbar input {
+    width: 100%;
+    max-width: 420px;
+    padding: 11px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+.facturas-toolbar input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.facturas-tabla-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tabla-facturas {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+}
+
+.tabla-facturas th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    padding: 15px 12px;
+    white-space: nowrap;
+}
+
+.tabla-facturas td {
+    padding: 15px 12px;
+    border-top: 1px solid #f1f5f9;
+    color: #475569;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.tabla-facturas tbody tr:hover {
+    background: #f8fafc;
+}
+
+.factura-proveedor {
+    font-weight: 600;
+    color: #1e293b !important;
+}
+
+.factura-saldo {
+    font-weight: 700;
+    color: #1e293b !important;
+}
+
+.factura-fecha-vencimiento {
+    font-weight: 600;
+}
+
+/* ESTADOS DE LAS FACTURAS */
+
+/* COLORES DE TODA LA FILA SEGÚN SU ESTADO */
+
+.tabla-facturas tbody tr.factura-proxima {
+    background-color: #fffbeb;
+}
+
+.tabla-facturas tbody tr.factura-proxima td {
+    color: #92400e;
+}
+
+.tabla-facturas tbody tr.factura-hoy {
+    background-color: #fef2f2;
+}
+
+.tabla-facturas tbody tr.factura-hoy td {
+    color: #b91c1c;
+}
+
+.tabla-facturas tbody tr.factura-vencida {
+    background-color: #fee2e2;
+}
+
+.tabla-facturas tbody tr.factura-vencida td {
+    color: #991b1b;
+}
+
+.tabla-facturas tbody tr.factura-pagada {
+    background-color: #f0fdf4;
+}
+
+.factura-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.factura-pagada .factura-badge,
+.factura-badge.factura-pagada {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.factura-pendiente .factura-badge,
+.factura-badge.factura-pendiente {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.factura-proxima .factura-badge,
+.factura-badge.factura-proxima {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.factura-hoy .factura-badge,
+.factura-badge.factura-hoy {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.factura-vencida .factura-badge,
+.factura-badge.factura-vencida {
+    background: #fecaca;
+    color: #991b1b;
+}
+
+/* ACCIONES */
+
+.factura-acciones {
+    display: flex;
+    gap: 7px;
+}
+
+.btn-editar-factura,
+.btn-eliminar-factura {
+    border: none;
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.btn-editar-factura {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.btn-editar-factura:hover {
+    background: #dbeafe;
+}
+
+.btn-eliminar-factura {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.btn-eliminar-factura:hover {
+    background: #fee2e2;
+}
+
+.facturas-vacio {
+    text-align: center;
+    padding: 35px !important;
+    color: #94a3b8 !important;
+}
+
+/* MODAL */
+
+.modal-overlay-factura {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.modal-overlay-factura.oculto {
+    display: none;
+}
+
+.modal-factura {
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+}
+
+.modal-factura-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+}
+
+.modal-factura-header h2 {
+    color: #1e293b;
+    font-size: 21px;
+    margin-bottom: 5px;
+}
+
+.modal-factura-header p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.btn-cerrar-factura {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+.form-factura-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.campo-factura {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.campo-factura-completo {
+    grid-column: 1 / -1;
+}
+
+.campo-factura label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.campo-factura input,
+.campo-factura textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.campo-factura input:focus,
+.campo-factura textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.campo-factura textarea {
+    resize: vertical;
+}
+
+.factura-saldo-preview {
+    margin-top: 22px;
+    padding: 15px;
+    background: #f1f5f9;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #475569;
+    font-size: 14px;
+}
+
+.factura-saldo-preview strong {
+    color: #1e293b;
+    font-size: 18px;
+}
+
+.modal-factura-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.btn-cancelar-factura {
+    background: #f1f5f9;
+    color: #475569;
+    border: none;
+    padding: 11px 17px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-cancelar-factura:hover {
+    background: #e2e8f0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .facturas-estadisticas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .facturas-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .facturas-estadisticas {
+        grid-template-columns: 1fr;
+    }
+
+    .form-factura-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .campo-factura-completo {
+        grid-column: auto;
+    }
+
+    .modal-factura {
+        padding: 19px;
+    }
+}
+/* SECCIONES DE FACTURAS */
+
+.facturas-pestanas {
+    display: flex;
+    gap: 10px;
+    padding: 15px 18px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.factura-tab {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.factura-tab:hover {
+    background: #e2e8f0;
+}
+
+.factura-tab.activa {
+    background: #2563eb;
+    color: white;
+}
+
+
+/* BOTÓN MARCAR COMO PAGADA */
+
+.btn-marcar-pagada {
+    background: #dcfce7;
+    color: #15803d;
+    border: none;
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.btn-marcar-pagada:hover {
+    background: #bbf7d0;
+}

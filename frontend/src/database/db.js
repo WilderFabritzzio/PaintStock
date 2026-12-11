@@ -1,10 +1,10 @@
 
 const DB_NAME = "PaintStockDB";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const STORE_PRODUCTOS = "productos";
 const STORE_CLIENTES = "clientes";
 const STORE_FACTURAS = "facturas";
-
+const STORE_MOVIMIENTOS = "movimientos";
 // ABRIR O CREAR LA BASE DE DATOS
 
 export function abrirDB() {
@@ -62,6 +62,24 @@ export function abrirDB() {
                 });
 
                 almacenFacturas.createIndex("estado", "estado", {
+                    unique: false
+                });
+            }
+            // CREAR ALMACÉN DE MOVIMIENTOS
+            if (!baseDatos.objectStoreNames.contains(STORE_MOVIMIENTOS)) {
+                const almacenMovimientos = baseDatos.createObjectStore(STORE_MOVIMIENTOS, {
+                    keyPath: "id"
+                });
+
+                almacenMovimientos.createIndex("productoId", "productoId", {
+                    unique: false
+                });
+
+                almacenMovimientos.createIndex("tipo", "tipo", {
+                    unique: false
+                });
+
+                almacenMovimientos.createIndex("fecha", "fecha", {
                     unique: false
                 });
             }
@@ -363,6 +381,174 @@ export async function eliminarFactura(id) {
 
         transaccion.onerror = () => {
             reject(transaccion.error);
+        };
+    });
+}
+// ==========================================
+// FUNCIONES DE MOVIMIENTOS
+// ==========================================
+
+// OBTENER TODOS LOS MOVIMIENTOS
+export async function obtenerMovimientos() {
+    const baseDatos = await abrirDB();
+
+    return new Promise((resolve, reject) => {
+        const transaccion = baseDatos.transaction(
+            STORE_MOVIMIENTOS,
+            "readonly"
+        );
+
+        const almacen = transaccion.objectStore(STORE_MOVIMIENTOS);
+        const solicitud = almacen.getAll();
+
+        solicitud.onsuccess = () => {
+            const movimientos = solicitud.result.sort(
+                (a, b) => new Date(b.fecha) - new Date(a.fecha)
+            );
+
+            resolve(movimientos);
+        };
+
+        solicitud.onerror = () => {
+            reject(solicitud.error);
+        };
+
+        transaccion.oncomplete = () => {
+            baseDatos.close();
+        };
+
+        transaccion.onerror = () => {
+            baseDatos.close();
+            reject(transaccion.error);
+        };
+    });
+}
+
+// GUARDAR UN MOVIMIENTO
+export async function guardarMovimiento(movimiento) {
+    const baseDatos = await abrirDB();
+
+    return new Promise((resolve, reject) => {
+        const transaccion = baseDatos.transaction(
+            STORE_MOVIMIENTOS,
+            "readwrite"
+        );
+
+        const almacen = transaccion.objectStore(STORE_MOVIMIENTOS);
+
+        const ahora = new Date().toISOString();
+
+        const movimientoGuardar = {
+            ...movimiento,
+            id: movimiento.id || crypto.randomUUID(),
+            fecha: movimiento.fecha || ahora,
+            creadoEn: ahora,
+            estadoSincronizacion: "pendiente"
+        };
+
+        almacen.add(movimientoGuardar);
+
+        transaccion.oncomplete = () => {
+            baseDatos.close();
+            resolve(movimientoGuardar);
+        };
+
+        transaccion.onerror = () => {
+            baseDatos.close();
+            reject(transaccion.error);
+        };
+    });
+}
+// ==========================================
+// REGISTRAR UNA VENTA Y DESCONTAR STOCK
+// ==========================================
+
+export async function registrarVenta(productoId, cantidad, codigoEscaneado = "") {
+    const baseDatos = await abrirDB();
+
+    return new Promise((resolve, reject) => {
+        const transaccion = baseDatos.transaction(
+            [STORE_PRODUCTOS, STORE_MOVIMIENTOS],
+            "readwrite"
+        );
+
+        const almacenProductos = transaccion.objectStore(STORE_PRODUCTOS);
+        const almacenMovimientos = transaccion.objectStore(STORE_MOVIMIENTOS);
+
+        let errorOperacion = null;
+        let movimientoGuardado = null;
+
+        const cantidadVenta = Number(cantidad);
+
+        if (!Number.isInteger(cantidadVenta) || cantidadVenta <= 0) {
+            baseDatos.close();
+            reject(new Error("La cantidad debe ser un número entero positivo."));
+            return;
+        }
+
+        const solicitud = almacenProductos.get(productoId);
+
+        solicitud.onsuccess = () => {
+            const producto = solicitud.result;
+
+            if (!producto || producto.eliminado) {
+                errorOperacion = new Error("Producto no encontrado.");
+                transaccion.abort();
+                return;
+            }
+
+            const stockAnterior = Number(producto.stock);
+
+            if (stockAnterior < cantidadVenta) {
+                errorOperacion = new Error("Stock insuficiente.");
+                transaccion.abort();
+                return;
+            }
+
+            const stockNuevo = stockAnterior - cantidadVenta;
+            const ahora = new Date().toISOString();
+
+            producto.stock = stockNuevo;
+            producto.actualizadoEn = ahora;
+            producto.estadoSincronizacion = "pendiente";
+
+            almacenProductos.put(producto);
+
+            movimientoGuardado = {
+                id: crypto.randomUUID(),
+                productoId: producto.id,
+                productoCodigo: producto.codigo,
+                codigoEscaneado: codigoEscaneado || producto.codigo,
+                productoNombre: producto.nombre,
+                tipo: "Venta",
+                cantidad: cantidadVenta,
+                stockAnterior,
+                stockNuevo,
+                fecha: ahora,
+                creadoEn: ahora,
+                estadoSincronizacion: "pendiente"
+            };
+
+            almacenMovimientos.add(movimientoGuardado);
+        };
+
+        solicitud.onerror = () => {
+            errorOperacion = solicitud.error;
+            transaccion.abort();
+        };
+
+        transaccion.oncomplete = () => {
+            baseDatos.close();
+            resolve(movimientoGuardado);
+        };
+
+        transaccion.onabort = () => {
+            baseDatos.close();
+            reject(errorOperacion || transaccion.error);
+        };
+
+        transaccion.onerror = () => {
+            // El evento onabort gestionará el error.
         };
     });
 }

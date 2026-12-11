@@ -3,6 +3,8 @@ import "./styles/main.css";
 import { renderInventario, iniciarInventario } from "./pages/inventario.js";
 import { renderClientes, iniciarClientes } from "./pages/clientes.js";
 import { renderFacturas, iniciarFacturas } from "./pages/facturas.js";
+import { renderMovimientos, iniciarMovimientos } from "./pages/movimientos.js";
+
 const app = document.getElementById("app");
 
 const paginas = {
@@ -139,6 +141,12 @@ function renderizarPagina(nombre) {
     if (nombre === "clientes") {
         contenido.innerHTML = renderClientes();
         iniciarClientes();
+        return;
+    }
+    // MÓDULO DE MOVIMIENTOS
+    if (nombre === "movimientos") {
+        contenido.innerHTML = renderMovimientos();
+        iniciarMovimientos();
         return;
     }
     // DASHBOARD

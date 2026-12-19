@@ -2,7 +2,8 @@
 import {
     obtenerProductos,
     guardarProducto,
-    eliminarProducto
+    eliminarProducto,
+    registrarVenta
 } from "../database/db.js";
 
 export function renderInventario() {
@@ -173,6 +174,48 @@ export function renderInventario() {
 
                     </div>
 
+                    <!-- CÓDIGOS DE BARRAS ADICIONALES -->
+                    <div class="barcode-section">
+                        <h3>Códigos de barras y presentaciones</h3>
+
+                        <p>
+                            Puedes asociar varios códigos al mismo producto.
+                            Indica cuántas unidades representa cada código.
+                        </p>
+
+                        <div class="barcode-form-row">
+                            <input
+                                type="text"
+                                id="nuevoCodigoBarras"
+                                placeholder="Código de barras"
+                                maxlength="100"
+                            >
+
+                            <input
+                                type="number"
+                                id="cantidadCodigoBarras"
+                                min="1"
+                                step="1"
+                                value="1"
+                                placeholder="Cantidad"
+                            >
+
+                            <input
+                                type="text"
+                                id="descripcionCodigoBarras"
+                                placeholder="Ej. Paquete de 4"
+                                maxlength="50"
+                            >
+
+                            <button type="button" id="btnAgregarCodigoBarras">
+                                + Agregar
+                            </button>
+                        </div>
+
+                        <div id="listaCodigosBarras">
+                        </div>
+                    </div>
+
                     <div class="modal-actions">
                         <button type="button" id="cancelarProducto" class="btn-secondary">
                             Cancelar
@@ -197,6 +240,118 @@ export async function iniciarInventario() {
 
     let productos = [];
     let productoEditando = null;
+    // Códigos de barras del producto actual
+    let codigosBarrasActuales = [];
+
+    // MOSTRAR CÓDIGOS DE BARRAS
+    function actualizarListaCodigosBarras() {
+        const lista = document.getElementById("listaCodigosBarras");
+
+        if (codigosBarrasActuales.length === 0) {
+            lista.innerHTML = "<p>No hay códigos adicionales registrados.</p>";
+            return;
+        }
+
+        lista.innerHTML = codigosBarrasActuales.map((item, indice) => `
+            <div class="barcode-item">
+                <div>
+                    <strong>${escaparHTML(item.codigo)}</strong>
+                    <span>${escaparHTML(item.descripcion)}</span>
+                    <small>Representa ${item.cantidad} unidad(es)</small>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-eliminar-codigo"
+                    data-eliminar-codigo="${indice}"
+                >
+                    Eliminar
+                </button>
+            </div>
+        `).join("");
+    }
+
+    // ELIMINAR UN CÓDIGO DE BARRAS
+    document.getElementById("listaCodigosBarras")
+        .addEventListener("click", evento => {
+
+            const boton = evento.target.closest("[data-eliminar-codigo]");
+
+            if (!boton) return;
+
+            const indice = Number(boton.dataset.eliminarCodigo);
+
+            if (!Number.isInteger(indice) || indice < 0) return;
+
+            codigosBarrasActuales.splice(indice, 1);
+
+            actualizarListaCodigosBarras();
+        });
+
+
+    // AGREGAR UN CÓDIGO DE BARRAS
+    document.getElementById("btnAgregarCodigoBarras")
+        .addEventListener("click", () => {
+
+            const codigo = document
+                .getElementById("nuevoCodigoBarras")
+                .value.trim();
+
+            const cantidad = Number(
+                document.getElementById("cantidadCodigoBarras").value
+            );
+
+            const descripcion = document
+                .getElementById("descripcionCodigoBarras")
+                .value.trim();
+
+            if (!codigo) {
+                alert("Ingresa un código de barras.");
+                return;
+            }
+
+            if (!Number.isInteger(cantidad) || cantidad <= 0) {
+                alert("La cantidad debe ser un número entero mayor que cero.");
+                return;
+            }
+
+            const codigoPrincipal = document
+            .getElementById("productoCodigo")?.value.trim();
+
+        // Comprobar si ya existe en los códigos adicionales
+        const codigoExistente = codigosBarrasActuales.some(item =>
+            item.codigo.toLowerCase() === codigo.toLowerCase()
+        );
+
+        // Comprobar si es igual al código principal
+        const codigoEsPrincipal =
+            codigo.toLowerCase() ===
+            document.getElementById("codigo")?.value.trim().toLowerCase();
+
+        if (codigoExistente || codigoEsPrincipal) {
+            alert("Este código de barras ya está agregado al producto.");
+            return;
+        }
+
+            if (codigoExistente) {
+                alert("Este código de barras ya está agregado.");
+                return;
+            }
+
+            codigosBarrasActuales.push({
+                codigo,
+                cantidad,
+                descripcion: descripcion || `${cantidad} unidad(es)`
+            });
+
+            document.getElementById("nuevoCodigoBarras").value = "";
+            document.getElementById("cantidadCodigoBarras").value = "1";
+            document.getElementById("descripcionCodigoBarras").value = "";
+
+            actualizarListaCodigosBarras();
+        });
+
+
 
     async function actualizarInventario() {
         productos = await obtenerProductos();
@@ -279,19 +434,49 @@ export async function iniciarInventario() {
         productoEditando = producto;
 
         formulario.reset();
+        // Preparar los códigos de barras del producto
+        if (producto) {
+            const codigosGuardados = producto.codigosBarras || [
+                {
+                    codigo: producto.codigo,
+                    cantidad: 1,
+                    descripcion: "Unidad"
+                }
+            ];
+
+            // El código principal se conserva en su propio campo
+            codigosBarrasActuales = codigosGuardados.filter(
+                item => item.codigo !== producto.codigo
+            );
+        } else {
+            codigosBarrasActuales = [];
+        }
+
+        actualizarListaCodigosBarras();
 
         document.getElementById("tituloModal").textContent =
             producto ? "Editar producto" : "Nuevo producto";
 
         if (producto) {
-            formulario.codigo.value = producto.codigo;
-            formulario.nombre.value = producto.nombre;
-            formulario.categoria.value = producto.categoria;
-            formulario.precioCompra.value = producto.precioCompra;
-            formulario.precioVenta.value = producto.precioVenta;
-            formulario.stock.value = producto.stock;
-            formulario.stockMinimo.value = producto.stockMinimo;
-        }
+    formulario.codigo.value = producto.codigo;
+    formulario.nombre.value = producto.nombre;
+    formulario.categoria.value = producto.categoria;
+    formulario.precioCompra.value = producto.precioCompra;
+    formulario.precioVenta.value = producto.precioVenta;
+    formulario.stock.value = producto.stock;
+    formulario.stockMinimo.value = producto.stockMinimo;
+
+    // Conservar los códigos de barras existentes
+    if (!producto.codigosBarras) {
+        producto.codigosBarras = [
+            {
+                codigo: producto.codigo,
+                cantidad: 1,
+                descripcion: "Unidad"
+            }
+        ];
+    }
+}
 
         modal.hidden = false;
     }
@@ -327,10 +512,46 @@ export async function iniciarInventario() {
             alert("Ya existe un producto con ese código.");
             return;
         }
+        // Verificar que los códigos de barras no estén registrados en otro producto
+// Verificar que ningún código de barras esté registrado en otro producto
+        const codigosDelProducto = [
+            codigo,
+            ...codigosBarrasActuales.map(item => item.codigo)
+        ];
+
+        const codigoBarrasDuplicado = productos.some(producto => {
+            if (producto.id === productoEditando?.id) return false;
+            if (producto.eliminado) return false;
+
+            const codigosRegistrados = [
+                producto.codigo,
+                ...(producto.codigosBarras || []).map(item => item.codigo)
+            ];
+
+            return codigosDelProducto.some(codigoNuevo =>
+                codigosRegistrados.some(codigoExistente =>
+                    codigoNuevo.trim().toLowerCase() ===
+                    codigoExistente.trim().toLowerCase()
+                )
+            );
+        });
+
+        if (codigoBarrasDuplicado) {
+            alert("Uno de los códigos de barras ya está registrado en otro producto.");
+            return;
+        }
 
         const producto = {
             id: productoEditando?.id || crypto.randomUUID(),
             codigo,
+            codigosBarras: [
+                {
+                    codigo,
+                    cantidad: 1,
+                    descripcion: "Unidad"
+                },
+                ...codigosBarrasActuales
+            ],
             nombre,
             categoria: formulario.categoria.value,
             precioCompra: Number(formulario.precioCompra.value),

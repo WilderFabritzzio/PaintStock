@@ -1541,3 +1541,122 @@ body {
     background: #fee2e2;
     color: #dc2626;
 }
+
+/* =====================================
+   CÓDIGOS DE BARRAS - INVENTARIO
+===================================== */
+
+.barcode-section {
+    margin-top: 24px;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.barcode-section h3 {
+    font-size: 16px;
+    color: #1e293b;
+    margin-bottom: 6px;
+}
+
+.barcode-section > p {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+.barcode-form-row {
+    display: grid;
+    grid-template-columns: 1.5fr 0.7fr 1.2fr auto;
+    gap: 10px;
+    align-items: center;
+}
+
+.barcode-form-row input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+}
+
+.barcode-form-row input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+#btnAgregarCodigoBarras {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+#btnAgregarCodigoBarras:hover {
+    background: #1d4ed8;
+}
+
+#listaCodigosBarras {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.barcode-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.barcode-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.barcode-item strong {
+    color: #1e293b;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.barcode-item span {
+    color: #475569;
+    font-size: 13px;
+}
+
+.barcode-item small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.btn-eliminar-codigo {
+    padding: 7px 11px;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    background: #fef2f2;
+    color: #dc2626;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.btn-eliminar-codigo:hover {
+    background: #fee2e2;
+}

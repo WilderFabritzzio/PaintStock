@@ -1660,3 +1660,43 @@ body {
 .btn-eliminar-codigo:hover {
     background: #fee2e2;
 }
+
+/* =====================================
+   NOTIFICACIONES DEL ESCÁNER
+===================================== */
+
+.notificacion-escaner {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    z-index: 99999;
+    min-width: 280px;
+    max-width: 400px;
+    padding: 16px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    animation: aparecerNotificacion 0.25s ease;
+}
+
+.notificacion-escaner.exito {
+    background: #16a34a;
+}
+
+.notificacion-escaner.error {
+    background: #dc2626;
+}
+
+@keyframes aparecerNotificacion {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

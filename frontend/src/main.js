@@ -4,8 +4,133 @@ import { renderInventario, iniciarInventario } from "./pages/inventario.js";
 import { renderClientes, iniciarClientes } from "./pages/clientes.js";
 import { renderFacturas, iniciarFacturas } from "./pages/facturas.js";
 import { renderMovimientos, iniciarMovimientos } from "./pages/movimientos.js";
+import { obtenerProductos, registrarVenta } from "./database/db.js";
 
 const app = document.getElementById("app");
+
+// =====================================
+// PAINTSTOCK - ESCÁNER GLOBAL
+// =====================================
+
+let bufferEscaner = "";
+let ultimoCaracterEscaner = 0;
+
+document.addEventListener("keydown", async (evento) => {
+    // No capturar cuando se está escribiendo en un campo
+    const elemento = evento.target;
+
+    if (
+        elemento.tagName === "INPUT" ||
+        elemento.tagName === "TEXTAREA" ||
+        elemento.tagName === "SELECT" ||
+        elemento.isContentEditable
+    ) {
+        bufferEscaner = "";
+        return;
+    }
+
+    // Ignorar teclas especiales
+    if (evento.ctrlKey || evento.altKey || evento.metaKey) return;
+
+    // El escáner normalmente termina enviando Enter
+    if (evento.key === "Enter") {
+        const codigoEscaneado = bufferEscaner.trim();
+
+        bufferEscaner = "";
+
+        if (codigoEscaneado.length >= 6) {
+            await procesarCodigoEscaneado(codigoEscaneado);
+        }
+
+        return;
+    }
+
+    // Capturar caracteres del código
+    if (evento.key.length === 1) {
+        const ahora = Date.now();
+
+        // Si pasó demasiado tiempo, comenzar una nueva lectura
+        if (ahora - ultimoCaracterEscaner > 100) {
+            bufferEscaner = "";
+        }
+
+        bufferEscaner += evento.key;
+        ultimoCaracterEscaner = ahora;
+    }
+});
+// PROCESAR CÓDIGO ESCANEADO
+async function procesarCodigoEscaneado(codigoEscaneado) {
+    try {
+        const productos = await obtenerProductos();
+
+        const codigoNormalizado = codigoEscaneado.trim().toLowerCase();
+
+        // Buscar el producto que contiene ese código de barras
+        const productoEncontrado = productos.find(producto =>
+            (producto.codigosBarras || []).some(item =>
+                item.codigo.trim().toLowerCase() === codigoNormalizado
+            )
+        );
+
+        if (!productoEncontrado) {
+            mostrarNotificacionEscaner(
+                `Código no registrado: ${codigoEscaneado}`,
+                "error"
+            );
+            return;
+        }
+
+        // Identificar la presentación escaneada
+        const presentacion = productoEncontrado.codigosBarras.find(item =>
+            item.codigo.trim().toLowerCase() === codigoNormalizado
+        );
+
+        const cantidad = Number(presentacion.cantidad) || 1;
+
+        // Registrar venta y descontar stock
+        const movimiento = await registrarVenta(
+            productoEncontrado.id,
+            cantidad,
+            codigoEscaneado
+        );
+
+        mostrarNotificacionEscaner(
+            `Venta registrada: ${productoEncontrado.nombre} (-${cantidad})`,
+            "exito"
+        );
+
+        console.log("Venta registrada correctamente:", movimiento);
+
+    } catch (error) {
+        console.error("Error al procesar el escaneo:", error);
+
+mostrarNotificacionEscaner(
+    error.message || "No se pudo registrar la venta.",
+    "error"
+);
+    }
+}
+
+// MOSTRAR NOTIFICACIONES DEL ESCÁNER
+function mostrarNotificacionEscaner(mensaje, tipo = "exito") {
+    let notificacion = document.getElementById("notificacion-escaner");
+
+    if (!notificacion) {
+        notificacion = document.createElement("div");
+        notificacion.id = "notificacion-escaner";
+        document.body.appendChild(notificacion);
+    }
+
+    notificacion.textContent = mensaje;
+    notificacion.className = `notificacion-escaner ${tipo}`;
+    notificacion.hidden = false;
+
+    clearTimeout(notificacion.timeout);
+
+    notificacion.timeout = setTimeout(() => {
+        notificacion.hidden = true;
+    }, 3000);
+}
 
 const paginas = {
     dashboard: {
@@ -15,10 +140,6 @@ const paginas = {
     inventario: {
         titulo: "Inventario",
         descripcion: "Administra tus productos y existencias"
-    },
-    pedidos: {
-        titulo: "Pedidos",
-        descripcion: "Gestiona los pedidos de tus clientes"
     },
     clientes: {
         titulo: "Clientes",
@@ -31,10 +152,6 @@ const paginas = {
     movimientos: {
         titulo: "Movimientos",
         descripcion: "Controla las entradas y salidas de inventario"
-    },
-    reportes: {
-        titulo: "Reportes",
-        descripcion: "Consulta los informes de tu negocio"
     }
 };
 
@@ -63,10 +180,6 @@ function renderizarLayout() {
                         <span>▤</span> Inventario
                     </a>
 
-                    <a href="#pedidos" class="nav-item" data-page="pedidos">
-                        <span>▣</span> Pedidos
-                    </a>
-
                     <a href="#clientes" class="nav-item" data-page="clientes">
                         <span>♙</span> Clientes
                     </a>
@@ -77,10 +190,6 @@ function renderizarLayout() {
 
                     <a href="#movimientos" class="nav-item" data-page="movimientos">
                         <span>⇄</span> Movimientos
-                    </a>
-
-                    <a href="#reportes" class="nav-item" data-page="reportes">
-                        <span>▥</span> Reportes
                     </a>
                 </nav>
 
@@ -175,12 +284,6 @@ function renderizarPagina(nombre) {
                     <small>Productos por reponer</small>
                 </article>
 
-                <article class="stat-card">
-                    <div class="stat-icon green">▣</div>
-                    <span>Pedidos pendientes</span>
-                    <h2>0</h2>
-                    <small>Pedidos por atender</small>
-                </article>
 
                 <article class="stat-card">
                     <div class="stat-icon purple">♙</div>
@@ -213,7 +316,6 @@ function renderizarPagina(nombre) {
                     <div class="quick-actions">
                         <button type="button">＋ Registrar producto</button>
                         <button type="button">⇄ Registrar movimiento</button>
-                        <button type="button">▣ Crear pedido</button>
                     </div>
                 </article>
             </section>

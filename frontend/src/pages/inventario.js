@@ -1,9 +1,8 @@
-
 import {
     obtenerProductos,
     guardarProducto,
     eliminarProducto,
-    registrarVenta
+    registrarEntrada
 } from "../database/db.js";
 
 export function renderInventario() {
@@ -18,6 +17,10 @@ export function renderInventario() {
 
                 <button class="btn-primary" id="btnNuevoProducto">
                     + Nuevo producto
+                </button>
+                <button class="btn-secondary" id="btnAgregarStock">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    Agregar stock
                 </button>
             </div>
 
@@ -228,13 +231,221 @@ export function renderInventario() {
 
                 </form>
             </div>
+            
         </div>
+       
+        <!-- MODAL PARA AGREGAR STOCK -->
+        <div id="modalAgregarStock" class="modal-overlay" hidden>
+            <div class="modal-producto">
+
+                <div class="modal-header">
+                    <div>
+                        <h2>Agregar stock</h2>
+                        <p>Registra las unidades que han llegado a tu tienda.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="cerrarModalStock"
+                        class="btn-cerrar"
+                    >
+                        ×
+                    </button>
+                </div>
+
+                <form id="formAgregarStock">
+
+                    <div class="form-group">
+                        <label for="codigoEscanerStock">Código de barras</label>
+                        <input
+                            type="text"
+                            id="codigoEscanerStock"
+                            placeholder="Escanea o escribe el código"
+                            autocomplete="off"
+                            required
+                        >
+                    </div>
+
+                    <div id="productoEncontradoStock" hidden></div>
+
+                    <div class="form-group">
+                        <label for="cantidadEntradaStock">
+                            Cantidad recibida
+                        </label>
+                        <input
+                            type="number"
+                            id="cantidadEntradaStock"
+                            min="1"
+                            step="1"
+                            value="1"
+                            required
+                        >
+                    </div>
+
+                    <div class="modal-actions">
+                        <button
+                            type="button"
+                            id="cancelarModalStock"
+                            class="btn-secondary"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button type="submit" class="btn-primary">
+                            Registrar entrada
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+ 
     `;
 }
 
 // CÓDIGO DEL FUNCIONAMIENTO DEL INVENTARIO
 export async function iniciarInventario() {
     const modal = document.getElementById("modalProducto");
+    // MODAL PARA AGREGAR STOCK
+        const modalStock = document.getElementById("modalAgregarStock");
+        const formularioStock = document.getElementById("formAgregarStock");
+        const inputCodigoStock = document.getElementById("codigoEscanerStock");
+        let productoEntradaSeleccionado = null;
+        let presentacionEntradaSeleccionada = null;
+
+        // BUSCAR PRODUCTO POR CÓDIGO DE BARRAS
+        async function buscarProductoParaEntrada() {
+        const codigo = inputCodigoStock.value.trim();
+
+        productoEntradaSeleccionado = null;
+        presentacionEntradaSeleccionada = null;
+
+        const contenedor = document.getElementById("productoEncontradoStock");
+        contenedor.hidden = true;
+        contenedor.innerHTML = "";
+
+        if (!codigo) return;
+
+const productosRegistrados = await obtenerProductos();
+
+            productoEntradaSeleccionado = null;
+            presentacionEntradaSeleccionada = null;
+
+            const productoEncontrado = productosRegistrados.find(producto =>
+                (producto.codigosBarras || []).some(item =>
+                    item.codigo.trim().toLowerCase() === codigo.toLowerCase()
+                )
+            );
+
+
+            if (!productoEncontrado) {
+                contenedor.hidden = false;
+                contenedor.innerHTML = `
+                    <p style="color: #dc2626;">
+                        No se encontró ningún producto con ese código de barras.
+                    </p>
+                `;
+                return;
+            }
+
+            const presentacion = productoEncontrado.codigosBarras.find(item =>
+                item.codigo.trim().toLowerCase() === codigo.toLowerCase()
+            );
+
+            productoEntradaSeleccionado = productoEncontrado;
+            presentacionEntradaSeleccionada = presentacion;
+
+            contenedor.hidden = false;
+            contenedor.innerHTML = `
+                <div class="producto-encontrado-stock">
+                    <strong>${productoEncontrado.nombre}</strong>
+                    <p>Código: ${codigo}</p>
+                    <p>Presentación: ${presentacion.descripcion || "Unidad"}</p>
+                    <p>Cada presentación equivale a ${Number(presentacion.cantidad) || 1} unidad(es).</p>
+                    <p style="color: #64748b; font-size: 13px;">
+                    Ingresa cuántas presentaciones recibiste.
+                    </p>
+                </div>
+            `;
+        }
+        // DETECTAR CUANDO EL ESCÁNER TERMINE DE LEER
+        inputCodigoStock.addEventListener("keydown", async (evento) => {
+            if (evento.key === "Enter") {
+                evento.preventDefault();
+                await buscarProductoParaEntrada();
+            }
+        });
+        // REGISTRAR ENTRADA DE STOCK
+formularioStock.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    if (!productoEntradaSeleccionado || !presentacionEntradaSeleccionada) {
+        alert("Primero debes escanear un código de barras válido.");
+        inputCodigoStock.focus();
+        return;
+    }
+
+    const cantidadPresentaciones = Number(
+        document.getElementById("cantidadEntradaStock").value
+    );
+
+    if (!Number.isInteger(cantidadPresentaciones) || cantidadPresentaciones <= 0) {
+        alert("Ingresa una cantidad válida.");
+        return;
+    }
+
+    const unidadesPorPresentacion =
+        Number(presentacionEntradaSeleccionada.cantidad) || 1;
+
+    const cantidadTotal = cantidadPresentaciones * unidadesPorPresentacion;
+
+    try {
+        await registrarEntrada(
+            productoEntradaSeleccionado.id,
+            cantidadTotal,
+            inputCodigoStock.value.trim()
+        );
+
+        alert(`Entrada registrada correctamente. Se agregaron ${cantidadTotal} unidades.`);
+
+        cerrarModalStock();
+        await actualizarInventario();
+
+        productoEntradaSeleccionado = null;
+        presentacionEntradaSeleccionada = null;
+
+    } catch (error) {
+        console.error("Error al registrar la entrada:", error);
+        alert(error.message || "No se pudo registrar la entrada.");
+    }
+});
+        // ABRIR MODAL DE STOCK
+        document.getElementById("btnAgregarStock").addEventListener("click", () => {
+            cerrarModalStock();
+
+            modalStock.hidden = false;
+
+            setTimeout(() => {
+                inputCodigoStock.focus();
+            }, 100);
+        });
+
+        // CERRAR MODAL DE STOCK
+        function cerrarModalStock() {
+            modalStock.hidden = true;
+            formularioStock.reset();
+
+            document.getElementById("productoEncontradoStock").hidden = true;
+
+            productoEntradaSeleccionado = null;
+            presentacionEntradaSeleccionada = null;
+        }
+
+        document.getElementById("cerrarModalStock")
+            .addEventListener("click", cerrarModalStock);
+
+        document.getElementById("cancelarModalStock")
+            .addEventListener("click", cerrarModalStock);
     const formulario = document.getElementById("formProducto");
     const tabla = document.getElementById("tablaProductos");
 
@@ -436,22 +647,10 @@ export async function iniciarInventario() {
         formulario.reset();
         // Preparar los códigos de barras del producto
         if (producto) {
-            const codigosGuardados = producto.codigosBarras || [
-                {
-                    codigo: producto.codigo,
-                    cantidad: 1,
-                    descripcion: "Unidad"
-                }
-            ];
-
-            // El código principal se conserva en su propio campo
-            codigosBarrasActuales = codigosGuardados.filter(
-                item => item.codigo !== producto.codigo
-            );
+            codigosBarrasActuales = producto.codigosBarras || [];
         } else {
             codigosBarrasActuales = [];
         }
-
         actualizarListaCodigosBarras();
 
         document.getElementById("tituloModal").textContent =
@@ -466,16 +665,7 @@ export async function iniciarInventario() {
     formulario.stock.value = producto.stock;
     formulario.stockMinimo.value = producto.stockMinimo;
 
-    // Conservar los códigos de barras existentes
-    if (!producto.codigosBarras) {
-        producto.codigosBarras = [
-            {
-                codigo: producto.codigo,
-                cantidad: 1,
-                descripcion: "Unidad"
-            }
-        ];
-    }
+
 }
 
         modal.hidden = false;
@@ -544,14 +734,7 @@ export async function iniciarInventario() {
         const producto = {
             id: productoEditando?.id || crypto.randomUUID(),
             codigo,
-            codigosBarras: [
-                {
-                    codigo,
-                    cantidad: 1,
-                    descripcion: "Unidad"
-                },
-                ...codigosBarrasActuales
-            ],
+            codigosBarras: [...codigosBarrasActuales],
             nombre,
             categoria: formulario.categoria.value,
             precioCompra: Number(formulario.precioCompra.value),

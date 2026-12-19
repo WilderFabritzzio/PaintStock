@@ -552,3 +552,94 @@ export async function registrarVenta(productoId, cantidad, codigoEscaneado = "")
         };
     });
 }
+
+// ==========================================
+// REGISTRAR UNA ENTRADA Y AUMENTAR STOCK
+// ==========================================
+
+export async function registrarEntrada(
+    productoId,
+    cantidad,
+    codigoEscaneado = ""
+) {
+    const baseDatos = await abrirDB();
+
+    return new Promise((resolve, reject) => {
+        const transaccion = baseDatos.transaction(
+            [STORE_PRODUCTOS, STORE_MOVIMIENTOS],
+            "readwrite"
+        );
+
+        const almacenProductos = transaccion.objectStore(STORE_PRODUCTOS);
+        const almacenMovimientos = transaccion.objectStore(STORE_MOVIMIENTOS);
+
+        let errorOperacion = null;
+        let movimientoGuardado = null;
+
+        const cantidadEntrada = Number(cantidad);
+
+        if (!Number.isInteger(cantidadEntrada) || cantidadEntrada <= 0) {
+            baseDatos.close();
+            reject(new Error("La cantidad debe ser un número entero positivo."));
+            return;
+        }
+
+        const solicitud = almacenProductos.get(productoId);
+
+        solicitud.onsuccess = () => {
+            const producto = solicitud.result;
+
+            if (!producto || producto.eliminado) {
+                errorOperacion = new Error("Producto no encontrado.");
+                transaccion.abort();
+                return;
+            }
+
+            const stockAnterior = Number(producto.stock) || 0;
+            const stockNuevo = stockAnterior + cantidadEntrada;
+            const ahora = new Date().toISOString();
+
+            producto.stock = stockNuevo;
+            producto.actualizadoEn = ahora;
+            producto.estadoSincronizacion = "pendiente";
+
+            almacenProductos.put(producto);
+
+            movimientoGuardado = {
+                id: crypto.randomUUID(),
+                productoId: producto.id,
+                productoCodigo: producto.codigo,
+                codigoEscaneado: codigoEscaneado || producto.codigo,
+                productoNombre: producto.nombre,
+                tipo: "Entrada",
+                cantidad: cantidadEntrada,
+                stockAnterior,
+                stockNuevo,
+                fecha: ahora,
+                creadoEn: ahora,
+                estadoSincronizacion: "pendiente"
+            };
+
+            almacenMovimientos.add(movimientoGuardado);
+        };
+
+        solicitud.onerror = () => {
+            errorOperacion = solicitud.error;
+            transaccion.abort();
+        };
+
+        transaccion.oncomplete = () => {
+            baseDatos.close();
+            resolve(movimientoGuardado);
+        };
+
+        transaccion.onabort = () => {
+            baseDatos.close();
+            reject(errorOperacion || transaccion.error);
+        };
+
+        transaccion.onerror = () => {
+            // El evento onabort gestionará el error.
+        };
+    });
+}

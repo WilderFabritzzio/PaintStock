@@ -7,7 +7,21 @@ import { renderMovimientos, iniciarMovimientos } from "./pages/movimientos.js";
 import { obtenerProductos, registrarVenta } from "./database/db.js";
 
 const app = document.getElementById("app");
+// REGISTRAR SERVICE WORKER SOLO EN PRODUCCIÓN
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+    window.addEventListener("load", async () => {
+        try {
+            const registro = await navigator.serviceWorker.register(
+                "/service-worker.js"
+            );
 
+            console.log("Service Worker registrado:", registro);
+
+        } catch (error) {
+            console.error("Error al registrar Service Worker:", error);
+        }
+    });
+}
 // =====================================
 // PAINTSTOCK - ESCÁNER GLOBAL
 // =====================================
@@ -160,7 +174,7 @@ function renderizarLayout() {
     app.innerHTML = `
         <div class="layout">
 
-            <aside class="sidebar">
+            <aside class="sidebar" id="sidebar">
                 <div class="brand">
                     <div class="brand-icon">P</div>
                     <div>
@@ -168,6 +182,7 @@ function renderizarLayout() {
                         <span>Gestión de pinturas</span>
                     </div>
                 </div>
+                
 
                 <div class="menu-label">MENÚ PRINCIPAL</div>
 
@@ -202,8 +217,13 @@ function renderizarLayout() {
                 </div>
             </aside>
 
+            <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
             <main class="main-content">
                 <header class="topbar">
+                <button type="button" class="btn-menu-mobile" id="btnMenuMobile">
+                    ☰
+                </button>
                     <div>
                         <h1 id="page-title"></h1>
                         <p id="page-description"></p>
@@ -341,8 +361,26 @@ function navegar(nombre) {
     renderizarPagina(nombre);
 }
 
+
 // INICIAR APLICACIÓN
 renderizarLayout();
+
+// MENÚ PARA CELULARES
+const sidebar = document.getElementById("sidebar");
+const btnMenuMobile = document.getElementById("btnMenuMobile");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+// ABRIR Y CERRAR MENÚ
+btnMenuMobile.addEventListener("click", () => {
+    sidebar.classList.toggle("sidebar-open");
+    sidebarOverlay.classList.toggle("active");
+});
+
+// CERRAR MENÚ AL TOCAR EL FONDO
+sidebarOverlay.addEventListener("click", () => {
+    sidebar.classList.remove("sidebar-open");
+    sidebarOverlay.classList.remove("active");
+});
 
 document.querySelector(".navigation").addEventListener("click", evento => {
     const enlace = evento.target.closest("[data-page]");
@@ -355,6 +393,10 @@ document.querySelector(".navigation").addEventListener("click", evento => {
 
     history.replaceState(null, "", `#${pagina}`);
     navegar(pagina);
+
+    // Cerrar el menú y quitar el fondo oscuro
+    sidebar.classList.remove("sidebar-open");
+    sidebarOverlay.classList.remove("active");
 });
 
 // ABRIR LA PÁGINA INICIAL

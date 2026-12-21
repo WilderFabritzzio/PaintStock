@@ -11,9 +11,16 @@
     background: #f5f7fb;
 }
 
+html,
 body {
-    min-width: 1100px;
+    width: 100%;
+    min-width: 0;
+    min-height: 100%;
+}
+
+body {
     min-height: 100vh;
+    overflow-x: hidden;
 }
 
 .layout {
@@ -1698,5 +1705,436 @@ body {
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+/* =====================================
+   DISEÑO PARA CELULARES
+===================================== */
+
+@media (max-width: 768px) {
+
+    /* Menú inferior */
+    .sidebar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: auto;
+        padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+        z-index: 1000;
+        border-radius: 16px 16px 0 0;
+    }
+
+    /* Ocultar elementos innecesarios del menú */
+    .brand,
+    .menu-label,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    /* Distribuir las opciones horizontalmente */
+    .navigation {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-around;
+        align-items: center;
+        gap: 0;
+    }
+
+    /* Cada opción del menú */
+    .nav-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 8px 2px;
+        font-size: 11px;
+        text-align: center;
+        border-radius: 10px;
+    }
+
+    .nav-item span {
+        font-size: 20px;
+    }
+
+    /* Contenido principal */
+    .main-content {
+        width: 100%;
+        min-width: 0;
+        padding: 20px 16px 110px;
+    }
+
+    /* Encabezado */
+    .topbar {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .topbar-right {
+        display: none;
+    }
+}
+/* =====================================
+   DASHBOARD EN CELULARES
+===================================== */
+
+@media (max-width: 768px) {
+
+    .welcome {
+        padding: 20px;
+        gap: 12px;
+    }
+
+    .welcome h2 {
+        font-size: 20px;
+    }
+
+    .welcome p {
+        font-size: 13px;
+    }
+
+    .welcome-icon {
+        font-size: 35px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 15px;
+        min-width: 0;
+    }
+
+    .stat-card h2 {
+        font-size: 24px;
+    }
+
+    .stat-card span {
+        font-size: 12px;
+    }
+
+    .stat-card small {
+        font-size: 10px;
+    }
+
+    .dashboard-bottom {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .panel {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* =====================================
+   INVENTARIO EN CELULARES
+===================================== */
+
+@media (max-width: 768px) {
+
+    .inventory-page {
+        gap: 18px;
+    }
+
+    .page-heading h2 {
+        font-size: 22px;
+    }
+
+    .page-heading p {
+        font-size: 13px;
+    }
+
+    .page-heading button {
+        width: 100%;
+    }
+
+    .inventory-stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .inventory-toolbar {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .inventory-toolbar input,
+    .inventory-toolbar select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .inventory-table-container {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .inventory-table {
+        min-width: 750px;
+    }
+}
+/* =====================================
+   CLIENTES EN CELULARES
+===================================== */
+
+@media (max-width: 768px) {
+
+    .clients-page,
+    .clientes-page {
+        width: 100%;
+        min-width: 0;
+        gap: 18px;
+    }
+
+    .clients-page .page-heading,
+    .clientes-page .page-heading {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .clients-page .page-heading button,
+    .clientes-page .page-heading button {
+        width: 100%;
+    }
+
+    .clients-toolbar,
+    .clientes-toolbar {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .clients-toolbar input,
+    .clientes-toolbar input,
+    .clients-toolbar select,
+    .clientes-toolbar select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .clients-table-container,
+    .clientes-table-container {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .clients-table,
+    .clientes-table {
+        min-width: 650px;
+    }
+}
+/* =====================================
+   FACTURAS EN CELULARES
+===================================== */
+
+@media (max-width: 768px) {
+
+    .facturas-page {
+        width: 100%;
+        min-width: 0;
+        gap: 18px;
+    }
+
+    .facturas-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .facturas-header button {
+        width: 100%;
+    }
+
+    .facturas-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .facturas-tabs {
+        width: 100%;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .facturas-tabla-scroll {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .facturas-tabla {
+        min-width: 950px;
+    }
+
+    .factura-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-overlay {
+        padding: 12px;
+    }
+
+    .modal-producto {
+        width: 100%;
+        max-width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .facturas-stats {
+        grid-template-columns: 1fr;
+    }
+}
+/* =====================================
+   MOVIMIENTOS EN CELULARES
+===================================== */
+
+@media (max-width: 768px) {
+
+    .inventory-page .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .inventory-page .table-container {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .inventory-page .inventory-table {
+        min-width: 750px;
+    }
+
+    .inventory-page .panel {
+        padding: 14px;
+    }
+
+    .inventory-page .panel-header h3 {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .inventory-page .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+html,
+body {
+    width: 100%;
+    min-width: 0;
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+/* =====================================
+   MENÚ RESPONSIVE PARA CELULARES
+===================================== */
+
+/* Botón oculto en PC */
+.btn-menu-mobile {
+    display: none;
+}
+
+/* Adaptación para celulares */
+@media (max-width: 768px) {
+
+    .layout {
+        display: block;
+        width: 100%;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: -270px;
+        width: 255px;
+        height: 100vh;
+        z-index: 1000;
+        transition: left 0.3s ease;
+        overflow-y: auto;
+    }
+
+    .sidebar.sidebar-open {
+        left: 0;
+    }
+        /* Fondo oscuro detrás del menú */
+    .sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        z-index: 999;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .sidebar-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .btn-menu-mobile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        font-size: 23px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .main-content {
+        width: 100%;
+        min-width: 0;
+        padding: 20px 16px;
+    }
+
+    .topbar {
+        gap: 12px;
+        align-items: center;
+    }
+
+    .topbar > div:first-of-type {
+        min-width: 0;
+    }
+
+    .topbar h1 {
+        font-size: 21px;
+    }
+
+    .topbar p {
+        font-size: 12px;
+    }
+
+    .topbar-right {
+        display: none;
     }
 }

@@ -5,6 +5,8 @@ import {
     registrarEntrada
 } from "../database/db.js";
 
+import { Html5Qrcode } from "html5-qrcode";
+
 export function renderInventario() {
     return `
         <section class="inventory-page">
@@ -268,6 +270,31 @@ export function renderInventario() {
 
                     <div id="productoEncontradoStock" hidden></div>
 
+                    <div class="camara-stock-section">
+
+                        <button
+                            type="button"
+                            id="btnAbrirCamaraStock"
+                            class="btn-secondary"
+                        >
+                            <i class="fa-solid fa-camera"></i>
+                            Escanear con cámara
+                        </button>
+
+                        <div id="lectorCamaraStock" hidden></div>
+
+                        <button
+                            type="button"
+                            id="btnCerrarCamaraStock"
+                            class="btn-secondary"
+                            hidden
+                        >
+                            Cerrar cámara
+                        </button>
+
+                    </div>
+
+
                     <div class="form-group">
                         <label for="cantidadEntradaStock">
                             Cantidad recibida
@@ -310,6 +337,12 @@ export async function iniciarInventario() {
         const modalStock = document.getElementById("modalAgregarStock");
         const formularioStock = document.getElementById("formAgregarStock");
         const inputCodigoStock = document.getElementById("codigoEscanerStock");
+        // ELEMENTOS DEL ESCÁNER CON CÁMARA
+        const btnAbrirCamaraStock = document.getElementById("btnAbrirCamaraStock");
+        const btnCerrarCamaraStock = document.getElementById("btnCerrarCamaraStock");
+        const lectorCamaraStock = document.getElementById("lectorCamaraStock");
+
+        let escanerCamaraStock = null;
         let productoEntradaSeleccionado = null;
         let presentacionEntradaSeleccionada = null;
 
@@ -368,6 +401,78 @@ const productosRegistrados = await obtenerProductos();
                 </div>
             `;
         }
+
+            // ABRIR CÁMARA DEL CELULAR
+            let camaraActiva = false;
+
+            async function abrirCamaraStock() {
+                try {
+                    if (!escanerCamaraStock) {
+                        escanerCamaraStock = new Html5Qrcode("lectorCamaraStock");
+                    }
+
+                    lectorCamaraStock.hidden = false;
+                    btnAbrirCamaraStock.hidden = true;
+                    btnCerrarCamaraStock.hidden = false;
+
+                    await escanerCamaraStock.start(
+                        { facingMode: "environment" },
+                        {
+                            fps: 10,
+                            qrbox: { width: 250, height: 150 }
+                        },
+                        async (codigoLeido) => {
+                            inputCodigoStock.value = codigoLeido;
+
+                            await cerrarCamaraStock();
+                            await buscarProductoParaEntrada();
+                        },
+                        () => {
+                            // Se ejecuta mientras la cámara busca un código.
+                        }
+                    );
+
+                    camaraActiva = true;
+
+                } catch (error) {
+                    console.error("Error al abrir la cámara:", error);
+
+                    lectorCamaraStock.hidden = true;
+                    btnAbrirCamaraStock.hidden = false;
+                    btnCerrarCamaraStock.hidden = true;
+
+                    alert("No se pudo abrir la cámara. Comprueba los permisos del navegador.");
+                }
+            }
+
+            // CERRAR CÁMARA
+            async function cerrarCamaraStock() {
+                try {
+                    if (escanerCamaraStock && camaraActiva) {
+                        await escanerCamaraStock.stop();
+                        camaraActiva = false;
+                    }
+
+                    if (escanerCamaraStock) {
+                        await escanerCamaraStock.clear();
+                        escanerCamaraStock = null;
+                    }
+
+                } catch (error) {
+                    console.error("Error al cerrar la cámara:", error);
+
+                } finally {
+                    lectorCamaraStock.hidden = true;
+                    btnAbrirCamaraStock.hidden = false;
+                    btnCerrarCamaraStock.hidden = true;
+                }
+            }
+
+            // EVENTOS DE LOS BOTONES
+            btnAbrirCamaraStock.addEventListener("click", abrirCamaraStock);
+
+            btnCerrarCamaraStock.addEventListener("click", cerrarCamaraStock);
+
         // DETECTAR CUANDO EL ESCÁNER TERMINE DE LEER
         inputCodigoStock.addEventListener("keydown", async (evento) => {
             if (evento.key === "Enter") {
@@ -431,7 +536,10 @@ formularioStock.addEventListener("submit", async (evento) => {
         });
 
         // CERRAR MODAL DE STOCK
-        function cerrarModalStock() {
+
+        async function cerrarModalStock() {
+            await cerrarCamaraStock();
+
             modalStock.hidden = true;
             formularioStock.reset();
 
@@ -440,6 +548,7 @@ formularioStock.addEventListener("submit", async (evento) => {
             productoEntradaSeleccionado = null;
             presentacionEntradaSeleccionada = null;
         }
+
 
         document.getElementById("cerrarModalStock")
             .addEventListener("click", cerrarModalStock);

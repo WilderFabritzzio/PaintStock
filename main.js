@@ -1,12 +1,10 @@
-const { app, BrowserWindow, ipcMain} = require("electron");
+
+const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("path");
 
+const DEV_URL = "https://localhost:5173";
 
-const DEV_URL = "http://localhost:5173";
-
-
-//esta funcion solo es para crear el tamaño de la ventana
-function crearVentana(){
+function crearVentana() {
     const ventana = new BrowserWindow({
         width: 1366,
         height: 850,
@@ -21,38 +19,29 @@ function crearVentana(){
         }
     });
 
-    if(!app.isPackaged){
-        //mientras siga programando
+    if (!app.isPackaged) {
         ventana.loadURL(DEV_URL);
-
     } else {
-        // cuando instalemos PainStock
         ventana.loadFile(
             path.join(__dirname, "frontend", "dist", "index.html")
         );
     }
-
-    ventana.loadFile(path.join(__dirname, "src", "index.html"));
-
 }
-ipcMain.handle("app:get-version", () => app.getVersion())
 
-//abrir la ventana
-app.whenReady().then(()=> {
+ipcMain.handle("app:get-version", () => app.getVersion());
+
+app.whenReady().then(() => {
     crearVentana();
 
-    app.on("activate",()=> {
-        if(BrowserWindow.getAllWindows().length===0){
+    app.on("activate", () => {
+        if (BrowserWindow.getAllWindows().length === 0) {
             crearVentana();
         }
-    }) 
+    });
+});
 
-})
-
-//cerrar la ventana
-app.on("window-all-closed", ()=>{
-    if(process.platform !== "darwin"){
-
+app.on("window-all-closed", () => {
+    if (process.platform !== "darwin") {
         app.quit();
     }
-})
+});

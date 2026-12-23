@@ -7,6 +7,10 @@ import {
 
 import { Html5Qrcode } from "html5-qrcode";
 
+// CONTROLADOR DE ACCESOS RÁPIDOS
+let controladorAccesosRapidos = null;
+
+// MOSTRAR INVENTARIO
 export function renderInventario() {
     return `
         <section class="inventory-page">
@@ -525,8 +529,8 @@ formularioStock.addEventListener("submit", async (evento) => {
     }
 });
         // ABRIR MODAL DE STOCK
-        document.getElementById("btnAgregarStock").addEventListener("click", () => {
-            cerrarModalStock();
+        document.getElementById("btnAgregarStock").addEventListener("click", async () => {
+            await cerrarModalStock();
 
             modalStock.hidden = false;
 
@@ -895,7 +899,33 @@ formularioStock.addEventListener("submit", async (evento) => {
             }
         }
     });
+    // CONECTAR ACCESOS RÁPIDOS DEL DASHBOARD
+    controladorAccesosRapidos?.abort();
+    controladorAccesosRapidos = new AbortController();
 
+    // ABRIR FORMULARIO DE NUEVO PRODUCTO
+    document.addEventListener(
+        "paintstock:inventario-abrir-nuevo-producto",
+        () => {
+            abrirModal();
+        },
+        { signal: controladorAccesosRapidos.signal }
+    );
+
+    // ABRIR FORMULARIO PARA AGREGAR STOCK
+    document.addEventListener(
+        "paintstock:inventario-agregar-stock",
+        async () => {
+            await cerrarModalStock();
+
+            modalStock.hidden = false;
+
+            setTimeout(() => {
+                inputCodigoStock.focus();
+            }, 100);
+        },
+        { signal: controladorAccesosRapidos.signal }
+    );
     try {
         await actualizarInventario();
     } catch (error) {

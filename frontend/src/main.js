@@ -4,6 +4,7 @@ import { renderInventario, iniciarInventario } from "./pages/inventario.js";
 import { renderClientes, iniciarClientes } from "./pages/clientes.js";
 import { renderFacturas, iniciarFacturas } from "./pages/facturas.js";
 import { renderMovimientos, iniciarMovimientos } from "./pages/movimientos.js";
+import { renderDashboard, iniciarDashboard } from "./pages/dashboard.js";
 import { obtenerProductos, registrarVenta } from "./database/db.js";
 
 const app = document.getElementById("app");
@@ -188,15 +189,15 @@ function renderizarLayout() {
 
                 <nav class="navigation">
                     <a href="#dashboard" class="nav-item" data-page="dashboard">
-                        <span>▦</span> Dashboard
+                        <span>📊</span> Dashboard
                     </a>
 
                     <a href="#inventario" class="nav-item" data-page="inventario">
-                        <span>▤</span> Inventario
+                        <span>📦</span> Inventario
                     </a>
 
                     <a href="#clientes" class="nav-item" data-page="clientes">
-                        <span>♙</span> Clientes
+                        <span>👤</span> Clientes
                     </a>
 
                     <a href="facturas" class="nav-item" data-page="facturas">
@@ -204,7 +205,7 @@ function renderizarLayout() {
                     </a>
 
                     <a href="#movimientos" class="nav-item" data-page="movimientos">
-                        <span>⇄</span> Movimientos
+                        <span>🚚</span> Movimientos
                     </a>
                 </nav>
 
@@ -280,67 +281,8 @@ function renderizarPagina(nombre) {
     }
     // DASHBOARD
     if (nombre === "dashboard") {
-        contenido.innerHTML = `
-            <section class="welcome">
-                <div>
-                    <h2>¡Bienvenido a PaintStock!</h2>
-                    <p>Administra tu inventario y controla tu negocio desde un solo lugar.</p>
-                </div>
-                <div class="welcome-icon">🎨</div>
-            </section>
-
-            <section class="stats-grid">
-                <article class="stat-card">
-                    <div class="stat-icon blue">▤</div>
-                    <span>Total de productos</span>
-                    <h2>0</h2>
-                    <small>Productos registrados</small>
-                </article>
-
-                <article class="stat-card">
-                    <div class="stat-icon orange">⚠</div>
-                    <span>Stock bajo</span>
-                    <h2>0</h2>
-                    <small>Productos por reponer</small>
-                </article>
-
-
-                <article class="stat-card">
-                    <div class="stat-icon purple">♙</div>
-                    <span>Total de clientes</span>
-                    <h2>0</h2>
-                    <small>Clientes registrados</small>
-                </article>
-            </section>
-
-            <section class="dashboard-bottom">
-                <article class="panel">
-                    <div class="panel-header">
-                        <h3>Actividad reciente</h3>
-                        <span>Últimos movimientos</span>
-                    </div>
-
-                    <div class="empty-state">
-                        <div>📋</div>
-                        <h4>Sin actividad todavía</h4>
-                        <p>Los movimientos de tu inventario aparecerán aquí.</p>
-                    </div>
-                </article>
-
-                <article class="panel">
-                    <div class="panel-header">
-                        <h3>Accesos rápidos</h3>
-                        <span>Acciones frecuentes</span>
-                    </div>
-
-                    <div class="quick-actions">
-                        <button type="button">＋ Registrar producto</button>
-                        <button type="button">⇄ Registrar movimiento</button>
-                    </div>
-                </article>
-            </section>
-        `;
-
+        contenido.innerHTML = renderDashboard();
+        iniciarDashboard();
         return;
     }
 
@@ -360,7 +302,22 @@ function renderizarPagina(nombre) {
 function navegar(nombre) {
     renderizarPagina(nombre);
 }
+// ACCESOS RÁPIDOS DEL DASHBOARD
+document.addEventListener("paintstock:abrir-nuevo-producto", () => {
+    navegar("inventario");
 
+    document.dispatchEvent(
+        new CustomEvent("paintstock:inventario-abrir-nuevo-producto")
+    );
+});
+
+document.addEventListener("paintstock:agregar-stock", () => {
+    navegar("inventario");
+
+    document.dispatchEvent(
+        new CustomEvent("paintstock:inventario-agregar-stock")
+    );
+});
 
 // INICIAR APLICACIÓN
 renderizarLayout();

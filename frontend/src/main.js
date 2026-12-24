@@ -6,8 +6,13 @@ import { renderFacturas, iniciarFacturas } from "./pages/facturas.js";
 import { renderMovimientos, iniciarMovimientos } from "./pages/movimientos.js";
 import { renderDashboard, iniciarDashboard } from "./pages/dashboard.js";
 import { obtenerProductos, registrarVenta } from "./database/db.js";
+import { comprobarConexion } from "./services/api.js";
 
 const app = document.getElementById("app");
+// COMPROBAR CONEXIÓN CON EL BACKEND
+comprobarConexion().then(resultado => {
+    console.log("Conexión con PaintStock:", resultado);
+});
 // REGISTRAR SERVICE WORKER SOLO EN PRODUCCIÓN
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
     window.addEventListener("load", async () => {
